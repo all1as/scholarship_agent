@@ -10,14 +10,16 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
 from .core import Context
 from .notebook import Notebook
+from .eligibility import assess, profiles, verified
 from .rules import amount_outcome, norm_amount, norm_deadline
-from .systems.llm_extract import PROMPT_SHA, _invalid, quote_in_snapshot
-from .tools import ROOT, Page, ToolError, norm
+from .systems.llm_extract import PageFacts, extract_with_retries, _invalid, quote_in_snapshot
+from .tools import ROOT, Page, ToolError, _names, norm
 
 
 # ---------- экстракторы: одинаковый интерфейс page -> {"dates": [...], "amount": {...}|None} ----------
@@ -38,15 +40,13 @@ class ReplayExtractor:
                 self.labels[lab["id"]] = lab
 
     def __call__(self, ctx: Context, page: Page) -> dict:
-        for attempt in range(2):            # тот же контракт, что у LLMExtract: invalid_json — 1 повтор
-            ctx.meter.step()
-            try:
-                ctx.tools.guard("extract_llm", page.page)
-                break
-            except ToolError as e:
-                if e.code != "invalid_json" or attempt == 1:
-                    raise
-                ctx.log("retry", tool="extract_llm", page=page.page, code=e.code)
+        return extract_with_retries(ctx, page.page, lambda: PageFacts.model_validate(
+            {"eligibility_rules": [], **self._response(page)}))
+
+    def cache_config(self, page: Page) -> dict:
+        return {"replay": self.prompt_sha, "response": self._response(page)}
+
+    def _response(self, page: Page) -> dict:
         if page.page in self.overrides:
             return self.overrides[page.page]
         lab = self.labels.get(page.page.split("/")[0])
@@ -63,13 +63,20 @@ class ReplayExtractor:
 
 class LLMExtractor:
     name = "llm"
-    prompt_sha = PROMPT_SHA
 
     def __init__(self, llm):
         self.llm = llm
 
+    def cache_config(self, page: Page) -> dict:
+        return {**self.llm.config(), "scholarship_name": self._name(page)}
+
+    @staticmethod
+    def _name(page: Page) -> str:
+        sid = page.page.split("/")[0]
+        return _names().get(sid, [sid])[0]
+
     def __call__(self, ctx: Context, page: Page) -> dict:
-        return self.llm._call(ctx, page.page, page.url, page.text)
+        return self.llm._call(ctx, page.page, page.url, page.text, name=self._name(page))
 
 
 # ---------- агент ----------
@@ -117,7 +124,9 @@ class NotebookAgent:
                 report["status"] = "degraded"
                 continue                    # факты прошлого снимка уже в L1 с их датой проверки — дату не освежаем
             sha, changed = self.nb.put_page(page, p.url, p.text, p.fetched_at, "own_fetch" if how.startswith("fetch") and how != "fetch_alt" else how)
-            data = None if changed else self.nb.cached_extract(sha, self.extract.prompt_sha)
+            inputs = [p.page, p.url, self.extract.cache_config(p)]
+            cache_key = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
+            data = None if changed else self.nb.cached_extract(sha, cache_key)
             if data is None:
                 try:
                     data = self.extract(ctx, p)
@@ -125,11 +134,18 @@ class NotebookAgent:
                     report["candidates"].append({"page": page, "reason": f"извлечение не удалось: {e.code}"})
                     report["pages"].append({"page": page, "via": how, "extract": e.code})
                     continue
-                self.nb.cache_extract(sha, self.extract.prompt_sha, data)
+                self.nb.cache_extract(sha, cache_key, data)
             else:
                 ctx.log("cache_hit", page=page)
             report["pages"].append({"page": page, "via": how, "changed": changed})
             ntext = norm(p.text)
+            for rule in data.get("eligibility_rules", []):
+                if not verified(rule, ntext):
+                    report["rejected"] += 1
+                    report["eligibility_incomplete"] = True
+                    continue
+                staged.append(dict(sid=sid, field="eligibility_rule", value=rule, source_type=source_type,
+                                   quote=rule["quote"], page=page, source_url=p.url, checked_at=p.fetched_at))
             for d in data.get("dates", []):
                 if _invalid(d, ntext):
                     report["rejected"] += 1
@@ -151,6 +167,10 @@ class NotebookAgent:
                 _, created = self.nb.add_fact(f.pop("sid"), f.pop("field"), f.pop("value"), **f)
                 report["facts_new"] += created
             report["card"] = self.nb.recompute(sid)
+            rules = [f["value"] for f in self.nb.facts(sid, "eligibility_rule")
+                     if f["source_type"] in ("official", "university")]
+            incomplete = bool(report["candidates"] or report.get("eligibility_incomplete") or report["status"] != "ok")
+            report["eligibility"] = {k: assess(rules, profile, incomplete) for k, profile in profiles().items()}
         if report["candidates"] and report["status"] == "ok":
             report["status"] = "partial"
         ctx.log("ingested", sid=sid, facts_new=report["facts_new"], status=report["status"])
@@ -184,8 +204,8 @@ class NotebookAgent:
         return state
 
     # --- ответ по тетради (без модели): что показали бы пользователю ---
-    def answer_fact(self, sid: str, field: str = "deadline") -> dict:
-        card = self.nb.card(sid) or self.nb.recompute(sid)
+    def answer_fact(self, sid: str, field: str = "deadline", *, user: str | None = None) -> dict:
+        card = self.nb.card(sid, user=user) or self.nb.recompute(sid)
         block = card[field]
         w = block["working"]
         return {"scholarship_id": sid, "field": field, "status": block["status"],

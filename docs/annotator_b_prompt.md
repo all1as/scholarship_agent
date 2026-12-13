@@ -12,8 +12,8 @@
 Подготовка:
 1. git fetch origin && git checkout kt2 && git pull
 2. git checkout -b kt2-annotator-b
-3. Создай окружение и поставь зависимости: uv venv .venv && uv pip install --python .venv -r requirements.txt
-   (без uv: python -m venv .venv и pip install -r requirements.txt)
+3. Создай окружение и поставь зависимости: uv sync --locked
+   (без uv: python -m venv .venv и pip install uv && uv sync --locked)
 
 Прочитай полностью:
 - docs/annotation_guide.md — инструкция, следуй ей буквально;

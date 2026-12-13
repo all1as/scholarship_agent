@@ -126,6 +126,10 @@ def save_run(system: System, suite: str, budget: Budget, results: list[Result], 
                               for p in sorted((ROOT / "harness").rglob("*")) if p.suffix in {".py", ".json"}}
     (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     (out / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
+    if suite == "extract":
+        from .eligibility import export_csv
+        export_csv(out / "scholarships.csv", results, {t.id: t.input["name"] for t in tasks},
+                   started.astimezone().date())
     with open(out / "results.jsonl", "w", encoding="utf-8") as f:
         for r in results:
             f.write(json.dumps(r.__dict__, ensure_ascii=False) + "\n")
