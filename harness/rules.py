@@ -102,6 +102,24 @@ def amount_outcome(a: dict | None) -> str:
     return "full_coverage_only" if a["full_coverage"] is True else "not_stated"
 
 
+def intake_cycle(date: str) -> str | None:
+    """Набор по умолчанию для дедлайна подачи с годом: приём на осень года Y идёт с сентября Y-1 по август Y
+    (тот же отсчёт, что в resolve_date). Для даты без года — None: год не достраиваем."""
+    if not date or date.startswith("--"):
+        return None
+    y, m = int(date[:4]), int(date[5:7])
+    start = y + 1 if m >= 9 else y
+    return f"{start}/{str(start + 1)[2:]}"
+
+
+def fill_cycle(d: dict) -> dict:
+    """Дедлайн подачи с годом, для которого модель не назвала цикл, получает набор по умолчанию (intake_cycle).
+    Цикл, названный моделью по тексту страницы (например, подача осенью на весенний семестр), не перезаписывается."""
+    if d.get("type", "application") == "application" and d.get("cycle") is None:
+        return {**d, "cycle": intake_cycle(d.get("date", ""))}
+    return d
+
+
 def resolve_date(date: str, cycle: str | None) -> str | None:
     """Дата для сравнения 'раньше/позже'. '--MM-DD' достраивается только по известному циклу:
     приём на цикл 2027/28 идёт с сентября 2026 по август 2027."""

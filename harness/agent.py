@@ -17,7 +17,7 @@ from pathlib import Path
 from .core import Context
 from .notebook import Notebook
 from .eligibility import assess, profiles, verified
-from .rules import amount_outcome, norm_amount, norm_deadline
+from .rules import amount_outcome, fill_cycle, norm_amount, norm_deadline
 from .systems.llm_extract import PageFacts, extract_with_retries, _invalid, quote_in_snapshot
 from .tools import ROOT, Page, ToolError, _names, norm
 
@@ -150,8 +150,8 @@ class NotebookAgent:
                 if _invalid(d, ntext):
                     report["rejected"] += 1
                     continue
-                d = norm_deadline(d)
-                field = "application_deadline" if d["type"] == "application" else f"date_{d['type']}"
+                d = fill_cycle(norm_deadline(d))
+                field ="application_deadline" if d["type"] == "application" else f"date_{d['type']}"
                 staged.append(dict(sid=sid, field=field, value=d["date"], source_type=source_type, quote=d["quote"],
                                    page=page, source_url=p.url, checked_at=p.fetched_at, cycle=d["cycle"],
                                    scope=d["scope"], scope_detail=d["scope_detail"]))

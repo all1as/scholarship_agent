@@ -22,7 +22,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from ..core import OK, PARTIAL, BudgetExceeded, Context, Task
-from ..rules import GRANULARITY_RX, amount_outcome, norm_amount, norm_deadline
+from ..rules import GRANULARITY_RX, amount_outcome, fill_cycle, norm_amount, norm_deadline
 from ..tools import CONTRACTS, EVAL_DATE, ROOT, ToolError, norm
 from ..eligibility import Restriction, assess, profiles, verified
 
@@ -33,6 +33,11 @@ DEFAULT_MODEL = "gpt-5.4-mini-2026-03-17"   # модель спайка; вер�
 PRICES: dict[str, tuple[float, float]] = {
     # https://developers.openai.com/api/docs/models/gpt-5.4-mini, проверено 23.11.2026
     "gpt-5.4-mini-2026-03-17": (0.75, 4.50),
+    # https://developers.openai.com/api/docs/pricing, Standard, контекст ≤272K, проверено 14.12.2026
+    "gpt-5.4-mini": (0.75, 4.50),
+    "gpt-6-luna": (0.10, 0.50),
+    "gpt-6.1-terra": (1.00, 5.00),
+    "gpt-6.1-sol": (2.00, 10.00),
 }
 
 class Evidence(BaseModel):
@@ -44,13 +49,13 @@ class Deadline(Evidence):
     date: str = Field(description="YYYY-MM-DD, YYYY-MM или --MM-DD")
     granularity: Literal["day", "month", "day_no_year"]
     type: Literal["application", "offer_or_documents", "results", "opening", "other"]
-    cycle: str | None = Field(description="Учебный год, например 2027/28, если он указан")
+    cycle: str | None = Field(description="Учебный год набора, например 2027/28, если он следует из раздела страницы; иначе null")
     scope: Literal["global", "country", "university", "program", "applicant_group"]
     scope_detail: str | None = Field(description="Обязательно укажи группу для неглобального срока. Для общего срока укажи раунд или null.")
 
 
 class Amount(Evidence):
-    value: float | None = Field(description="Основная выплата одному получателю. Для диапазона укажи верхнюю границу.")
+    value: float | None = Field(description="Основная выплата одному получателю. Для диапазона — первая названная граница, для «up to X» — X.")
     currency: str | None = Field(description="ISO 4217")
     period: Literal["month", "semester", "year", "total"] | None
     full_coverage: bool | None
@@ -76,27 +81,38 @@ SYSTEM_PROMPT = f"""Извлеки факты только о запрошенн
   подаёт заявку на эту стипендию. Срок поступления на программу подходит только при явно совместной
   подаче на стипендию и программу. Укажи это в scope_detail. Автоматическая скидка для зачисленных
   сама по себе не устанавливает дедлайн стипендии.
-- opening — открытие заявок. results — отбор, интервью, результаты. offer_or_documents — оффер,
-  подтверждение места, сдача и проверка документов. other — оплата, начало обучения и прочие события.
-  Если срок относится только к PhD, отдельным курсам или другой стипендии, пропусти его.
+- opening — открытие заявок. results — отбор, номинация кандидатов вузом или координатором программы,
+  интервью, результаты. offer_or_documents — оффер, подтверждение места, сдача и проверка документов,
+  регистрация на портале приёма. other — оплата, начало обучения и прочие события.
+  Если срок относится только к PhD, бакалавриату, отдельным курсам, другому семестру набора без
+  магистерских программ или другой стипендии, пропусти его.
+- Сомнение между подачей и открытием решай по формулировке: closes, deadline, until, by, no later than —
+  application; opens, from, starting — opening.
 - В окне подачи from X until Y запиши X как opening и Y как application. Сохрани все раунды отдельно.
   Например, "Scholarship round 2: apply 3–19 May 2026" даёт срок 2026-05-19, global, round 2.
   "Studies start in September 2027" не содержит срока подачи.
 - Точная дата — day YYYY-MM-DD. Только месяц с годом — month YYYY-MM. День без года — day_no_year --MM-DD.
   Не назначай последний день месяца. Для "usually in late August" без года и дня даты нет.
-- cycle — учебный год начала обучения по соответствующему разделу. Год подачи, шапка страницы,
-  дата обновления и целевой набор сами по себе не доказывают цикл. При сомнении cycle=null.
-  Не переноси прошлогодний срок на новый год.
+- cycle — учебный год начала обучения, на который идёт подача. Указывай его, только если раздел страницы
+  прямо называет набор (например, "for entry in September 2027", "Timeline for 2027", "spring semester 2028").
+  Шапка страницы и дата обновления цикл не доказывают. Иначе cycle=null: для даты с годом цикл посчитает код
+  (подача с сентября года Y-1 по август года Y — набор Y/Y+1). Не переноси прошлогодний срок на новый год.
 - scope=global для общих сроков, включая раунды. Для разных сроков по странам используй country,
   по вузам university, программам program, категориям кандидатов applicant_group.
   В scope_detail укажи конкретную область или условие. Если точный день зависит от страны,
-  но общий месяц и год известны, сохрани месяц с областью country.
+  но общий месяц и год известны, сохрани месяц с областью country. Проверяй соседние строки:
+  "Applications close October 2026" рядом с "refer to your country page for the deadline" — country, а не global.
 
 Выплата
 - Возьми основную выплату одному получателю в исходной валюте и периоде без пересчёта.
-  Выбери ставку целевого набора, при нескольких равноправных ставках первую указанную.
-  Бюджет программы, стоимость обучения, остаток после скидки и требование к доходу не являются выплатой.
+  Выбери ставку целевого набора, при нескольких равноправных ставках (Лондон / не Лондон, уровни, регионы)
+  первую указанную. Диапазон "EUR 3,000 - EUR 22,000" даёт 3000; "up to $12,500" или "maximum $12,500" даёт 12500.
+  Размер скидки на обучение — выплата: "EUR 10,000 of the tuition fee" даёт 10000.
+  Бюджет программы, стоимость обучения, остаток платы после скидки и требование к доходу не являются выплатой:
   "Tuition reduced to EUR 2500" не означает выплату 2500. При отсутствии выплаты и полного покрытия amount=null.
+- period — только как написано на странице (per month / per semester или per term / per year или per annum /
+  за всё обучение или "over two years" — total). Не сказано — period=null.
+- Выплаты для PhD, бакалавров и других групп, кроме магистрантов, не бери.
 - full_coverage=true только при явном полном финансировании либо покрытии обучения и проживания.
   Только полное обучение этого не доказывает. Явное частичное финансирование даёт false, иначе null.
 
@@ -201,8 +217,8 @@ class LLMExtract:
                 if reason:
                     out["rejected"].append({"page": page, "reason": reason, "item": d})
                     continue
-                d = norm_deadline(d)
-                fact = {k: d[k] for k in ("date", "granularity", "cycle", "scope", "scope_detail", "quote")} | prov
+                d = fill_cycle(norm_deadline(d))
+                fact ={k: d[k] for k in ("date", "granularity", "cycle", "scope", "scope_detail", "quote")} | prov
                 if d["type"] == "application":
                     key = (d["date"], d["granularity"], d["cycle"], d["scope"], d["scope_detail"])
                     if key not in seen:
@@ -216,10 +232,18 @@ class LLMExtract:
                     out["amount"] = {**a, "variants": None, **prov}
                 elif a:
                     out["rejected"].append({"page": page, "reason": "amount: цитата не найдена или пусто", "item": a})
+        out["application_deadlines"] = drop_covered_months(out["application_deadlines"])
         incomplete = bool(out["pages_failed"] or out.get("eligibility_incomplete"))
-        out["eligibility"] = {k: assess(out["eligibility_rules"], profile, incomplete)
+        out["eligibility"] ={k: assess(out["eligibility_rules"], profile, incomplete)
                               for k, profile in profiles().items()}
         return (PARTIAL if out["pages_failed"] else OK), out
+
+
+def drop_covered_months(deadlines: list[dict]) -> list[dict]:
+    """Срок с точностью «месяц» не дублирует точный срок того же месяца, цикла и области (разбор IMLEX, 9.4):
+    «приём до января 2027» и «13 January 2027» — один дедлайн, остаётся точный."""
+    exact = {(d["date"][:7], d["cycle"], d["scope"]) for d in deadlines if d["granularity"] == "day"}
+    return [d for d in deadlines if d["granularity"] != "month" or (d["date"], d["cycle"], d["scope"]) not in exact]
 
 
 def quote_in_snapshot(fact: dict, ntext: str) -> bool:
