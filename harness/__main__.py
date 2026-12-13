@@ -32,9 +32,10 @@ def cmd_run(a: argparse.Namespace) -> None:
     tasks, labels = extract_tasks(a.ids.split(",") if a.ids else None)
     tasks = tasks[: a.limit] if a.limit else tasks
     started, t0 = now()
-    results = run_tasks(system, tasks, budget)
+    results = run_tasks(system, tasks, budget, workers=a.workers)
     per_task, metrics = score_extract(results, labels)
-    out = save_run(system, a.suite, budget, results, metrics, per_task, started, time.perf_counter() - t0, a.note, tasks=tasks)
+    note = f"{a.note} [workers={a.workers}]".strip()
+    out = save_run(system, a.suite, budget, results, metrics, per_task, started, time.perf_counter() - t0, note, tasks=tasks)
     meta = json.loads((out / "meta.json").read_text(encoding="utf-8"))
     print(json.dumps({"run": str(out.relative_to(Path.cwd())) if out.is_relative_to(Path.cwd()) else str(out),
                       "metrics": metrics, "totals": meta["totals"]}, ensure_ascii=False, indent=2))
@@ -73,7 +74,8 @@ def main() -> None:
     r.add_argument("--max-steps", type=int, default=8)
     r.add_argument("--max-cost", type=float, default=0.05)
     r.add_argument("--note", default="")
-    scenarios = sub.add_parser("scenarios")
+    r.add_argument("--workers", type=int, default=1, help="параллельных задач (потоков); стоимость не меняется")
+    scenarios =sub.add_parser("scenarios")
     scenarios.add_argument("--only")
     c = sub.add_parser("compare")
     c.add_argument("runs", nargs="+")

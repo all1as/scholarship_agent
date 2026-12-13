@@ -65,28 +65,37 @@ def eval_fingerprint() -> dict:
             "sha256": {f: sha256_file(GT / f) for f in files}}
 
 
-def run_tasks(system: System, tasks: list[Task], budget: Budget, faults: dict | None = None) -> list[Result]:
+def run_tasks(system: System, tasks: list[Task], budget: Budget, faults: dict | None = None,
+              workers: int = 1) -> list[Result]:
+    """Задачи независимы (свой счётчик бюджета, свои инструменты, свой трейс), поэтому их можно выполнять
+    параллельно потоками. Порядок результатов совпадает с порядком задач при любом числе потоков."""
     allowed = visible_ids()
-    results = []
-    for task in tasks:
-        meter = Meter(Budget(**task.input["budget"]) if "budget" in task.input else budget)
-        holder: dict = {}
-        ctx = Context(tools=Toolbox(lambda: holder["ctx"], faults=(faults or {}).get(task.id) or task.input.get("faults"),
-                                    allowed_ids=allowed, limits=task.input.get("tool_limits")), meter=meter)
-        holder["ctx"] = ctx
-        stop = None
-        try:
-            status, output = system.run(Task(task.id, task.kind, task.input), ctx)
-            meter.check()
-        except BudgetExceeded as e:
-            status, output, stop = BUDGET, {**ctx.partial, "_partial": True}, f"{e.limit}: {e.used}/{e.allowed}"
-            ctx.log("stop", reason="budget", limit=e.limit)
-        except ToolError as e:
-            status, output, stop = ERROR, {**ctx.partial, "_partial": True}, f"unhandled tool error {e.tool}:{e.code}"
-        except Exception as e:  # дефект системы — фиксируем, но прогон не роняем
-            status, output, stop = ERROR, {**ctx.partial, "_partial": True}, f"{type(e).__name__}: {e}"
-        results.append(Result(task.id, status, output, meter.usage(), stop, ctx.trace))
-    return results
+    run = lambda task: _run_one(system, task, budget, faults, allowed)
+    if workers <= 1:
+        return [run(t) for t in tasks]
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(run, tasks))
+
+
+def _run_one(system: System, task: Task, budget: Budget, faults: dict | None, allowed) -> Result:
+    meter = Meter(Budget(**task.input["budget"]) if "budget" in task.input else budget)
+    holder: dict = {}
+    ctx = Context(tools=Toolbox(lambda: holder["ctx"], faults=(faults or {}).get(task.id) or task.input.get("faults"),
+                                allowed_ids=allowed, limits=task.input.get("tool_limits")), meter=meter)
+    holder["ctx"] = ctx
+    stop = None
+    try:
+        status, output = system.run(Task(task.id, task.kind, task.input), ctx)
+        meter.check()
+    except BudgetExceeded as e:
+        status, output, stop = BUDGET, {**ctx.partial, "_partial": True}, f"{e.limit}: {e.used}/{e.allowed}"
+        ctx.log("stop", reason="budget", limit=e.limit)
+    except ToolError as e:
+        status, output, stop = ERROR, {**ctx.partial, "_partial": True}, f"unhandled tool error {e.tool}:{e.code}"
+    except Exception as e:  # дефект системы — фиксируем, но прогон не роняем
+        status, output, stop = ERROR, {**ctx.partial, "_partial": True}, f"{type(e).__name__}: {e}"
+    return Result(task.id, status, output, meter.usage(), stop, ctx.trace)
 
 
 def _pct(xs: list[float], q: float) -> float:
