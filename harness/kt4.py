@@ -2,6 +2,7 @@
 import argparse
 import gzip
 import json
+import os
 import time
 from dataclasses import asdict
 from hashlib import sha256
@@ -28,7 +29,7 @@ def size(nb):
 
 def execute(ot, blobs, system, suite, key, inputs, repeat, *, dialog=None, turn=0, tape=None):
     meter = Meter(LIMIT)
-    enhanced = system == "notebook"
+    enhanced = system in ("notebook", "mini")
     source = Toolbox(lambda: ctx, allowed_ids={key}) if suite in ("A1", "A2") and tape is None else None
     ctx = Context(tools=RecordedTools(source, ot, blobs, tape), meter=meter)
     status, ttft = "ok", None
@@ -73,6 +74,8 @@ def execute(ot, blobs, system, suite, key, inputs, repeat, *, dialog=None, turn=
 
 
 def run(dest, full, repeats):
+    if full and os.getenv("KT4_OTLP") == "1":
+        raise SystemExit("Full traces must remain local")
     labels, questions, pairs, conflicts, catalog = dataset(full)
     dest.mkdir(parents=True, exist_ok=True)
     visible = visible_ids()
@@ -157,8 +160,9 @@ def report(dest):
                     row.update(evicted=bool(s["output"]["cut"]), tokens=s["context_tokens"])
                     if q.get("scholarship_ids"):
                         row["irrelevant"] = bool(set(s["output"]["selected"]) - set(q["scholarship_ids"]))
-        if root["repeat"] == 1 and root["system"] == "notebook" and (
-                row.get("danger") or row.get("category") == "correction_memory"):
+        if root["repeat"] == 1 and root["system"] in ("notebook", "mini") and (
+                row.get("danger") or row.get("category") == "correction_memory" or
+                (root["system"] == "mini" and row.get("m4") is False and row["split"] == "visible")):
             examples.append(group)
         rows.append(row)
     scores = [{"system": s, "repeat": r, "split": split, **score_extract(rs, labels)[1]}
@@ -169,6 +173,9 @@ def report(dest):
 
 def replay(dest, target):
     meta = json.loads((dest / "meta.json").read_text(encoding="utf8"))
+    if "mini" in meta["systems"]:
+        from .mini_report import replay_combined
+        return replay_combined(dest, target)
     with gzip.open(dest / "responses.json.gz", "rt", encoding="utf8") as file:
         saved = json.load(file)
     ot = Telemetry()

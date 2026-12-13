@@ -45,6 +45,10 @@ class RecordedTools:
     def fetch(self, page):
         return self.call("fetch", page)
 
+    def guard(self, tool, page):
+        if self.tape is None:
+            return self.source.guard(tool, page)
+
 
 def rank_dates(pages):
     candidates = []

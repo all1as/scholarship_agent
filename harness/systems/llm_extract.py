@@ -153,7 +153,7 @@ class LLMExtract:
     # --- вызов модели по контракту extract_llm ---
     def _call(self, ctx: Context, page: str, url: str, text: str, *, name: str) -> dict:
         def request():
-            raw = self.client.chat.completions.with_raw_response.parse(
+            params = dict(
                 model=self.model, seed=self.seed, reasoning_effort=self.reasoning_effort,
                 timeout=min(CONTRACTS["extract_llm"].timeout_s,
                             max(0.001, ctx.meter.budget.max_seconds - ctx.meter.elapsed())),
@@ -161,6 +161,9 @@ class LLMExtract:
                           {"role": "user", "content": USER_PROMPT.format(url=url, name=name, text=text[:MAX_CHARS])}],
                 response_format=PageFacts,
             )
+            if hasattr(ctx, "generate"):
+                return ctx.generate(ctx, "extract", page, PROMPT_SHA, params)
+            raw = self.client.chat.completions.with_raw_response.parse(**params)
             # Даже невалидный ответ расходует бюджет. Учитываем его до валидации SDK.
             usage = raw.http_response.json()["usage"]
             incoming, outgoing = usage["prompt_tokens"], usage["completion_tokens"]

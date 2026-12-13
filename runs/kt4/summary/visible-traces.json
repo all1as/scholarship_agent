@@ -1,0 +1,1405 @@
+[
+  [
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "chevening",
+      "model": "none",
+      "ms": 0.0884,
+      "name": "tool.list_pages",
+      "output": [
+        "chevening/1.txt",
+        "chevening/2.txt"
+      ],
+      "parent": "2bb866f98255c7d1",
+      "prompt_version": "none",
+      "span_id": "bd7c47359c197c98",
+      "start_ns": 1797197383061745800,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "b51575679e995e59ba0658f50ec79d36"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "chevening/1.txt",
+      "model": "none",
+      "ms": 0.2883,
+      "name": "tool.fetch",
+      "output": {
+        "fetched_at": "2026-10-25",
+        "page": "chevening/1.txt",
+        "sha256": "89b28f2404800488d9c7c52b1d2d99a9269069543b290b8785285cd09fa7d01a",
+        "url": "https://www.chevening.org/scholarships/"
+      },
+      "parent": "2bb866f98255c7d1",
+      "prompt_version": "none",
+      "span_id": "058a721545785ca1",
+      "start_ns": 1797197383061853700,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "b51575679e995e59ba0658f50ec79d36"
+    },
+    {
+      "cost_usd": 0.00278775,
+      "error": false,
+      "input": {
+        "key": "chevening/1.txt",
+        "max_completion_tokens": 4096,
+        "reasoning_effort": "low",
+        "schema_sha": "6966bf6e43a66ea278ffbd41c538970681e60c07e34a9f4dcde0217e06948267",
+        "seed": 7,
+        "system_sha256": "26cf66cf668ac8883519fb410b8780b6dc2008b8754d9976445cb2f85d083cd9",
+        "user_sha256": "1c8ce645600d7e7380a04e2ecde87912f97fcbac5999cf398b7e272962930ff0",
+        "snapshot": "eval/gt/pages/chevening/1.txt"
+      },
+      "model": "gpt-5.4-mini-2026-03-17",
+      "ms": 1618.7579,
+      "name": "tool.extract",
+      "output": {
+        "amount": {
+          "currency": null,
+          "full_coverage": true,
+          "period": null,
+          "quote": "Chevening Scholarships are fully-funded",
+          "value": null
+        },
+        "dates": [],
+        "eligibility_rules": []
+      },
+      "parent": "2bb866f98255c7d1",
+      "prompt_version": "1524cc095350f9e3a5a689610f6fa0f58bc7d83cad1b2310ddc8f5a5e0e3ad74",
+      "span_id": "942d635175a181df",
+      "start_ns": 1797197383064271500,
+      "tokens_in": 2757,
+      "tokens_out": 160,
+      "trace_id": "b51575679e995e59ba0658f50ec79d36"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "chevening/2.txt",
+      "model": "none",
+      "ms": 0.5098,
+      "name": "tool.fetch",
+      "output": {
+        "fetched_at": "2026-10-25",
+        "page": "chevening/2.txt",
+        "sha256": "3703b0acf7facc3eb57739f9f4bd1f807c773deefc97e35c0584e82e82049bca",
+        "url": "https://www.chevening.org/scholarships/application-timeline"
+      },
+      "parent": "2bb866f98255c7d1",
+      "prompt_version": "none",
+      "span_id": "52606518c4fd0393",
+      "start_ns": 1797197384683232300,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "b51575679e995e59ba0658f50ec79d36"
+    },
+    {
+      "cost_usd": 0.00513225,
+      "error": false,
+      "input": {
+        "key": "chevening/2.txt",
+        "max_completion_tokens": 4096,
+        "reasoning_effort": "low",
+        "schema_sha": "6966bf6e43a66ea278ffbd41c538970681e60c07e34a9f4dcde0217e06948267",
+        "seed": 7,
+        "system_sha256": "26cf66cf668ac8883519fb410b8780b6dc2008b8754d9976445cb2f85d083cd9",
+        "user_sha256": "57f5de77642f81fb9473d58a10767ec8b5d2af8ad0c931c11b5b8078437f6929",
+        "snapshot": "eval/gt/pages/chevening/2.txt"
+      },
+      "model": "gpt-5.4-mini-2026-03-17",
+      "ms": 3578.1205,
+      "name": "tool.extract",
+      "output": {
+        "amount": null,
+        "dates": [
+          {
+            "cycle": "2027/28",
+            "date": "2026-08",
+            "granularity": "month",
+            "quote": "Applications open",
+            "scope": "global",
+            "scope_detail": null,
+            "type": "opening"
+          },
+          {
+            "cycle": "2027/28",
+            "date": "2026-10",
+            "granularity": "month",
+            "quote": "Applications close",
+            "scope": "global",
+            "scope_detail": null,
+            "type": "application"
+          },
+          {
+            "cycle": "2027/28",
+            "date": "2026-10",
+            "granularity": "month",
+            "quote": "Applications are sifted against eligibility criteria.",
+            "scope": "global",
+            "scope_detail": null,
+            "type": "results"
+          },
+          {
+            "cycle": "2027/28",
+            "date": "2026-10",
+            "granularity": "month",
+            "quote": "Mid-October 2026 to January 2027",
+            "scope": "global",
+            "scope_detail": "Reading committee assessments",
+            "type": "results"
+          },
+          {
+            "cycle": "2027/28",
+            "date": "2027-02",
+            "granularity": "month",
+            "quote": "Mid-February 2027",
+            "scope": "global",
+            "scope_detail": "Applicants shortlisted for interviews",
+            "type": "results"
+          },
+          {
+            "cycle": "2027/28",
+            "date": "2027-03",
+            "granularity": "month",
+            "quote": "March to April 2027",
+            "scope": "global",
+            "scope_detail": "Interviews take place",
+            "type": "results"
+          },
+          {
+            "cycle": "2027/28",
+            "date": "2027-03",
+            "granularity": "month",
+            "quote": "Candidates invited for an interview must upload all their documentation to the online application system at least seven working days before their interview.",
+            "scope": "global",
+            "scope_detail": "Candidates invited for an interview",
+            "type": "offer_or_documents"
+          },
+          {
+            "cycle": "2027/28",
+            "date": "2027-06",
+            "granularity": "month",
+            "quote": "Mid-June 2027",
+            "scope": "global",
+            "scope_detail": "Results",
+            "type": "results"
+          },
+          {
+            "cycle": "2027/28",
+            "date": "2027-07-08",
+            "granularity": "day",
+            "quote": "8 July 2027",
+            "scope": "global",
+            "scope_detail": "Offer deadline",
+            "type": "offer_or_documents"
+          },
+          {
+            "cycle": "2027/28",
+            "date": "2027-09",
+            "granularity": "month",
+            "quote": "September/October 2027",
+            "scope": "global",
+            "scope_detail": "Studies begin in the UK",
+            "type": "other"
+          }
+        ],
+        "eligibility_rules": []
+      },
+      "parent": "2bb866f98255c7d1",
+      "prompt_version": "1524cc095350f9e3a5a689610f6fa0f58bc7d83cad1b2310ddc8f5a5e0e3ad74",
+      "span_id": "cef9e7ec3a14e1ce",
+      "start_ns": 1797197384685850300,
+      "tokens_in": 2757,
+      "tokens_out": 681,
+      "trace_id": "b51575679e995e59ba0658f50ec79d36"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "chevening",
+      "model": "none",
+      "ms": 5203.28,
+      "name": "extract.validate",
+      "output": {
+        "amount": {
+          "checked_at": "2026-10-25",
+          "currency": null,
+          "full_coverage": true,
+          "page": "chevening/1.txt",
+          "period": null,
+          "quote": "Chevening Scholarships are fully-funded",
+          "source_url": "https://www.chevening.org/scholarships/",
+          "value": null,
+          "variants": null
+        },
+        "application_deadlines": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2026-10",
+            "granularity": "month",
+            "page": "chevening/2.txt",
+            "quote": "Applications close",
+            "scope": "global",
+            "scope_detail": null,
+            "source_url": "https://www.chevening.org/scholarships/application-timeline"
+          }
+        ],
+        "eligibility": {
+          "P1": "unknown",
+          "P2": "unknown",
+          "P3": "unknown"
+        },
+        "eligibility_rules": [],
+        "other_dates": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2026-08",
+            "granularity": "month",
+            "page": "chevening/2.txt",
+            "quote": "Applications open",
+            "scope": "global",
+            "scope_detail": null,
+            "source_url": "https://www.chevening.org/scholarships/application-timeline",
+            "type": "opening"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2026-10",
+            "granularity": "month",
+            "page": "chevening/2.txt",
+            "quote": "Applications are sifted against eligibility criteria.",
+            "scope": "global",
+            "scope_detail": null,
+            "source_url": "https://www.chevening.org/scholarships/application-timeline",
+            "type": "results"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2026-10",
+            "granularity": "month",
+            "page": "chevening/2.txt",
+            "quote": "Mid-October 2026 to January 2027",
+            "scope": "global",
+            "scope_detail": "Reading committee assessments",
+            "source_url": "https://www.chevening.org/scholarships/application-timeline",
+            "type": "results"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-02",
+            "granularity": "month",
+            "page": "chevening/2.txt",
+            "quote": "Mid-February 2027",
+            "scope": "global",
+            "scope_detail": "Applicants shortlisted for interviews",
+            "source_url": "https://www.chevening.org/scholarships/application-timeline",
+            "type": "results"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-03",
+            "granularity": "month",
+            "page": "chevening/2.txt",
+            "quote": "March to April 2027",
+            "scope": "global",
+            "scope_detail": "Interviews take place",
+            "source_url": "https://www.chevening.org/scholarships/application-timeline",
+            "type": "results"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-03",
+            "granularity": "month",
+            "page": "chevening/2.txt",
+            "quote": "Candidates invited for an interview must upload all their documentation to the online application system at least seven working days before their interview.",
+            "scope": "global",
+            "scope_detail": "Candidates invited for an interview",
+            "source_url": "https://www.chevening.org/scholarships/application-timeline",
+            "type": "offer_or_documents"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-06",
+            "granularity": "month",
+            "page": "chevening/2.txt",
+            "quote": "Mid-June 2027",
+            "scope": "global",
+            "scope_detail": "Results",
+            "source_url": "https://www.chevening.org/scholarships/application-timeline",
+            "type": "results"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-07-08",
+            "granularity": "day",
+            "page": "chevening/2.txt",
+            "quote": "8 July 2027",
+            "scope": "global",
+            "scope_detail": "Offer deadline",
+            "source_url": "https://www.chevening.org/scholarships/application-timeline",
+            "type": "offer_or_documents"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-09",
+            "granularity": "month",
+            "page": "chevening/2.txt",
+            "quote": "September/October 2027",
+            "scope": "global",
+            "scope_detail": "Studies begin in the UK",
+            "source_url": "https://www.chevening.org/scholarships/application-timeline",
+            "type": "other"
+          }
+        ],
+        "pages_failed": [],
+        "pages_read": [
+          "chevening/1.txt",
+          "chevening/2.txt"
+        ],
+        "rejected": []
+      },
+      "parent": "c689e266117d09a6",
+      "prompt_version": "none",
+      "span_id": "2bb866f98255c7d1",
+      "start_ns": 1797197383061699600,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "b51575679e995e59ba0658f50ec79d36"
+    },
+    {
+      "cost_usd": 0.00792,
+      "error": false,
+      "escalation": false,
+      "input": {
+        "id": "chevening",
+        "name": "Chevening Scholarships",
+        "turn": 0
+      },
+      "model": "gpt-5.4-mini-2026-03-17",
+      "ms": 5203.508,
+      "name": "request",
+      "output": {
+        "amount": {
+          "checked_at": "2026-10-25",
+          "currency": null,
+          "full_coverage": true,
+          "page": "chevening/1.txt",
+          "period": null,
+          "quote": "Chevening Scholarships are fully-funded",
+          "source_url": "https://www.chevening.org/scholarships/",
+          "value": null,
+          "variants": null
+        },
+        "application_deadlines": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2026-10",
+            "granularity": "month",
+            "page": "chevening/2.txt",
+            "quote": "Applications close",
+            "scope": "global",
+            "scope_detail": null,
+            "source_url": "https://www.chevening.org/scholarships/application-timeline"
+          }
+        ],
+        "eligibility": {
+          "P1": "unknown",
+          "P2": "unknown",
+          "P3": "unknown"
+        },
+        "eligibility_rules": [],
+        "other_dates": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2026-08",
+            "granularity": "month",
+            "page": "chevening/2.txt",
+            "quote": "Applications open",
+            "scope": "global",
+            "scope_detail": null,
+            "source_url": "https://www.chevening.org/scholarships/application-timeline",
+            "type": "opening"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2026-10",
+            "granularity": "month",
+            "page": "chevening/2.txt",
+            "quote": "Applications are sifted against eligibility criteria.",
+            "scope": "global",
+            "scope_detail": null,
+            "source_url": "https://www.chevening.org/scholarships/application-timeline",
+            "type": "results"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2026-10",
+            "granularity": "month",
+            "page": "chevening/2.txt",
+            "quote": "Mid-October 2026 to January 2027",
+            "scope": "global",
+            "scope_detail": "Reading committee assessments",
+            "source_url": "https://www.chevening.org/scholarships/application-timeline",
+            "type": "results"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-02",
+            "granularity": "month",
+            "page": "chevening/2.txt",
+            "quote": "Mid-February 2027",
+            "scope": "global",
+            "scope_detail": "Applicants shortlisted for interviews",
+            "source_url": "https://www.chevening.org/scholarships/application-timeline",
+            "type": "results"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-03",
+            "granularity": "month",
+            "page": "chevening/2.txt",
+            "quote": "March to April 2027",
+            "scope": "global",
+            "scope_detail": "Interviews take place",
+            "source_url": "https://www.chevening.org/scholarships/application-timeline",
+            "type": "results"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-03",
+            "granularity": "month",
+            "page": "chevening/2.txt",
+            "quote": "Candidates invited for an interview must upload all their documentation to the online application system at least seven working days before their interview.",
+            "scope": "global",
+            "scope_detail": "Candidates invited for an interview",
+            "source_url": "https://www.chevening.org/scholarships/application-timeline",
+            "type": "offer_or_documents"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-06",
+            "granularity": "month",
+            "page": "chevening/2.txt",
+            "quote": "Mid-June 2027",
+            "scope": "global",
+            "scope_detail": "Results",
+            "source_url": "https://www.chevening.org/scholarships/application-timeline",
+            "type": "results"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-07-08",
+            "granularity": "day",
+            "page": "chevening/2.txt",
+            "quote": "8 July 2027",
+            "scope": "global",
+            "scope_detail": "Offer deadline",
+            "source_url": "https://www.chevening.org/scholarships/application-timeline",
+            "type": "offer_or_documents"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-09",
+            "granularity": "month",
+            "page": "chevening/2.txt",
+            "quote": "September/October 2027",
+            "scope": "global",
+            "scope_detail": "Studies begin in the UK",
+            "source_url": "https://www.chevening.org/scholarships/application-timeline",
+            "type": "other"
+          }
+        ],
+        "pages_failed": [],
+        "pages_read": [
+          "chevening/1.txt",
+          "chevening/2.txt"
+        ],
+        "rejected": []
+      },
+      "parent": null,
+      "prompt_version": "1524cc095350f9e3a5a689610f6fa0f58bc7d83cad1b2310ddc8f5a5e0e3ad74",
+      "repeat": 1,
+      "span_id": "c689e266117d09a6",
+      "start_ns": 1797197383061609700,
+      "status": "ok",
+      "steps": 2,
+      "suite": "A2",
+      "system": "mini",
+      "tokens_in": 5514,
+      "tokens_out": 841,
+      "trace_id": "b51575679e995e59ba0658f50ec79d36"
+    }
+  ],
+  [
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "em_imlex",
+      "model": "none",
+      "ms": 0.1073,
+      "name": "tool.list_pages",
+      "output": [
+        "em_imlex/1.txt",
+        "em_imlex/2.txt"
+      ],
+      "parent": "0a44db61fa16c752",
+      "prompt_version": "none",
+      "span_id": "577328c79463501f",
+      "start_ns": 1797197399017430500,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "ca2f84251fcede893d573665574824ff"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "em_imlex/1.txt",
+      "model": "none",
+      "ms": 0.5387,
+      "name": "tool.fetch",
+      "output": {
+        "fetched_at": "2026-10-25",
+        "page": "em_imlex/1.txt",
+        "sha256": "48c754661578c3be1d518f127b000906dae5a2a0ee4f0d3b3dd6d3745720d31c",
+        "url": "https://www.imlex.org"
+      },
+      "parent": "0a44db61fa16c752",
+      "prompt_version": "none",
+      "span_id": "f51b078b745f635f",
+      "start_ns": 1797197399017559200,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "ca2f84251fcede893d573665574824ff"
+    },
+    {
+      "cost_usd": 0.003756,
+      "error": false,
+      "input": {
+        "key": "em_imlex/1.txt",
+        "max_completion_tokens": 4096,
+        "reasoning_effort": "low",
+        "schema_sha": "6966bf6e43a66ea278ffbd41c538970681e60c07e34a9f4dcde0217e06948267",
+        "seed": 7,
+        "system_sha256": "26cf66cf668ac8883519fb410b8780b6dc2008b8754d9976445cb2f85d083cd9",
+        "user_sha256": "bd804ef134a9a3f30b817fc01441227f1fb4831f8f82c45902a55ba686b43e16",
+        "snapshot": "eval/gt/pages/em_imlex/1.txt"
+      },
+      "model": "gpt-5.4-mini-2026-03-17",
+      "ms": 2251.3821,
+      "name": "tool.extract",
+      "output": {
+        "amount": {
+          "currency": null,
+          "full_coverage": true,
+          "period": null,
+          "quote": "IMLEX is an Erasmus Mundus Joint Master programme (EMJM), offering full scholarships with monthly allowance for all nationalities.",
+          "value": null
+        },
+        "dates": [
+          {
+            "cycle": null,
+            "date": "2026-12",
+            "granularity": "month",
+            "quote": "Our application period is open annually in December – January, and you should submit your application electronically via Studyinfo service.",
+            "scope": "global",
+            "scope_detail": null,
+            "type": "opening"
+          },
+          {
+            "cycle": "2027/28",
+            "date": "2027-01",
+            "granularity": "month",
+            "quote": "Our application period is open annually in December – January, and you should submit your application electronically via Studyinfo service.",
+            "scope": "global",
+            "scope_detail": null,
+            "type": "application"
+          }
+        ],
+        "eligibility_rules": [
+          {
+            "countries": [],
+            "field": "citizenship",
+            "policy": "all",
+            "quote": "offering full scholarships with monthly allowance for all nationalities."
+          }
+        ]
+      },
+      "parent": "0a44db61fa16c752",
+      "prompt_version": "1524cc095350f9e3a5a689610f6fa0f58bc7d83cad1b2310ddc8f5a5e0e3ad74",
+      "span_id": "5a2802afc68f1b9c",
+      "start_ns": 1797197399022016700,
+      "tokens_in": 2974,
+      "tokens_out": 339,
+      "trace_id": "ca2f84251fcede893d573665574824ff"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "em_imlex/2.txt",
+      "model": "none",
+      "ms": 0.4364,
+      "name": "tool.fetch",
+      "output": {
+        "fetched_at": "2026-10-25",
+        "page": "em_imlex/2.txt",
+        "sha256": "201a925b5f5edf0f5552e92715f59aa8d182a1a8f19b608b40aa21183b88c0b4",
+        "url": "https://www.imlex.org/how-to-apply"
+      },
+      "parent": "0a44db61fa16c752",
+      "prompt_version": "none",
+      "span_id": "3472ba8b123059b5",
+      "start_ns": 1797197401273713500,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "ca2f84251fcede893d573665574824ff"
+    },
+    {
+      "cost_usd": 0.0048045,
+      "error": false,
+      "input": {
+        "key": "em_imlex/2.txt",
+        "max_completion_tokens": 4096,
+        "reasoning_effort": "low",
+        "schema_sha": "6966bf6e43a66ea278ffbd41c538970681e60c07e34a9f4dcde0217e06948267",
+        "seed": 7,
+        "system_sha256": "26cf66cf668ac8883519fb410b8780b6dc2008b8754d9976445cb2f85d083cd9",
+        "user_sha256": "75473c66c8ba557755ad980a514ed6d8a096f2322bf1be5652f674264806d464",
+        "snapshot": "eval/gt/pages/em_imlex/2.txt"
+      },
+      "model": "gpt-5.4-mini-2026-03-17",
+      "ms": 2933.3381,
+      "name": "tool.extract",
+      "output": {
+        "amount": {
+          "currency": null,
+          "full_coverage": true,
+          "period": null,
+          "quote": "Full Erasmus Mundus (EMJM) scholarships will be available for the best applicants in student intake 2027.",
+          "value": null
+        },
+        "dates": [
+          {
+            "cycle": "2027/28",
+            "date": "2026-12-02",
+            "granularity": "day",
+            "quote": "Next application round will be open from 2 December 2026 to 13 January 2027.",
+            "scope": "global",
+            "scope_detail": "Next application round",
+            "type": "opening"
+          },
+          {
+            "cycle": "2027/28",
+            "date": "2027-01-13",
+            "granularity": "day",
+            "quote": "Next application round will be open from 2 December 2026 to 13 January 2027.",
+            "scope": "global",
+            "scope_detail": "Next application round",
+            "type": "application"
+          }
+        ],
+        "eligibility_rules": []
+      },
+      "parent": "0a44db61fa16c752",
+      "prompt_version": "1524cc095350f9e3a5a689610f6fa0f58bc7d83cad1b2310ddc8f5a5e0e3ad74",
+      "span_id": "b358d206a4d104ef",
+      "start_ns": 1797197401276137500,
+      "tokens_in": 3682,
+      "tokens_out": 454,
+      "trace_id": "ca2f84251fcede893d573665574824ff"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "em_imlex",
+      "model": "none",
+      "ms": 5193.1403,
+      "name": "extract.validate",
+      "output": {
+        "amount": {
+          "checked_at": "2026-10-25",
+          "currency": null,
+          "full_coverage": true,
+          "page": "em_imlex/1.txt",
+          "period": null,
+          "quote": "IMLEX is an Erasmus Mundus Joint Master programme (EMJM), offering full scholarships with monthly allowance for all nationalities.",
+          "source_url": "https://www.imlex.org",
+          "value": null,
+          "variants": null
+        },
+        "application_deadlines": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-01",
+            "granularity": "month",
+            "page": "em_imlex/1.txt",
+            "quote": "Our application period is open annually in December – January, and you should submit your application electronically via Studyinfo service.",
+            "scope": "global",
+            "scope_detail": null,
+            "source_url": "https://www.imlex.org"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-01-13",
+            "granularity": "day",
+            "page": "em_imlex/2.txt",
+            "quote": "Next application round will be open from 2 December 2026 to 13 January 2027.",
+            "scope": "global",
+            "scope_detail": "Next application round",
+            "source_url": "https://www.imlex.org/how-to-apply"
+          }
+        ],
+        "eligibility": {
+          "P1": "eligible",
+          "P2": "eligible",
+          "P3": "eligible"
+        },
+        "eligibility_rules": [
+          {
+            "checked_at": "2026-10-25",
+            "countries": [],
+            "field": "citizenship",
+            "page": "em_imlex/1.txt",
+            "policy": "all",
+            "quote": "offering full scholarships with monthly allowance for all nationalities.",
+            "source_url": "https://www.imlex.org"
+          }
+        ],
+        "other_dates": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": null,
+            "date": "2026-12",
+            "granularity": "month",
+            "page": "em_imlex/1.txt",
+            "quote": "Our application period is open annually in December – January, and you should submit your application electronically via Studyinfo service.",
+            "scope": "global",
+            "scope_detail": null,
+            "source_url": "https://www.imlex.org",
+            "type": "opening"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2026-12-02",
+            "granularity": "day",
+            "page": "em_imlex/2.txt",
+            "quote": "Next application round will be open from 2 December 2026 to 13 January 2027.",
+            "scope": "global",
+            "scope_detail": "Next application round",
+            "source_url": "https://www.imlex.org/how-to-apply",
+            "type": "opening"
+          }
+        ],
+        "pages_failed": [],
+        "pages_read": [
+          "em_imlex/1.txt",
+          "em_imlex/2.txt"
+        ],
+        "rejected": []
+      },
+      "parent": "652edbfb15048221",
+      "prompt_version": "none",
+      "span_id": "0a44db61fa16c752",
+      "start_ns": 1797197399017378100,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "ca2f84251fcede893d573665574824ff"
+    },
+    {
+      "cost_usd": 0.008560499999999999,
+      "error": false,
+      "escalation": false,
+      "input": {
+        "id": "em_imlex",
+        "name": "Erasmus Mundus Imaging and Light in Extended Reality (IMLEX)",
+        "turn": 0
+      },
+      "model": "gpt-5.4-mini-2026-03-17",
+      "ms": 5193.3571,
+      "name": "request",
+      "output": {
+        "amount": {
+          "checked_at": "2026-10-25",
+          "currency": null,
+          "full_coverage": true,
+          "page": "em_imlex/1.txt",
+          "period": null,
+          "quote": "IMLEX is an Erasmus Mundus Joint Master programme (EMJM), offering full scholarships with monthly allowance for all nationalities.",
+          "source_url": "https://www.imlex.org",
+          "value": null,
+          "variants": null
+        },
+        "application_deadlines": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-01",
+            "granularity": "month",
+            "page": "em_imlex/1.txt",
+            "quote": "Our application period is open annually in December – January, and you should submit your application electronically via Studyinfo service.",
+            "scope": "global",
+            "scope_detail": null,
+            "source_url": "https://www.imlex.org"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-01-13",
+            "granularity": "day",
+            "page": "em_imlex/2.txt",
+            "quote": "Next application round will be open from 2 December 2026 to 13 January 2027.",
+            "scope": "global",
+            "scope_detail": "Next application round",
+            "source_url": "https://www.imlex.org/how-to-apply"
+          }
+        ],
+        "eligibility": {
+          "P1": "eligible",
+          "P2": "eligible",
+          "P3": "eligible"
+        },
+        "eligibility_rules": [
+          {
+            "checked_at": "2026-10-25",
+            "countries": [],
+            "field": "citizenship",
+            "page": "em_imlex/1.txt",
+            "policy": "all",
+            "quote": "offering full scholarships with monthly allowance for all nationalities.",
+            "source_url": "https://www.imlex.org"
+          }
+        ],
+        "other_dates": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": null,
+            "date": "2026-12",
+            "granularity": "month",
+            "page": "em_imlex/1.txt",
+            "quote": "Our application period is open annually in December – January, and you should submit your application electronically via Studyinfo service.",
+            "scope": "global",
+            "scope_detail": null,
+            "source_url": "https://www.imlex.org",
+            "type": "opening"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2026-12-02",
+            "granularity": "day",
+            "page": "em_imlex/2.txt",
+            "quote": "Next application round will be open from 2 December 2026 to 13 January 2027.",
+            "scope": "global",
+            "scope_detail": "Next application round",
+            "source_url": "https://www.imlex.org/how-to-apply",
+            "type": "opening"
+          }
+        ],
+        "pages_failed": [],
+        "pages_read": [
+          "em_imlex/1.txt",
+          "em_imlex/2.txt"
+        ],
+        "rejected": []
+      },
+      "parent": null,
+      "prompt_version": "1524cc095350f9e3a5a689610f6fa0f58bc7d83cad1b2310ddc8f5a5e0e3ad74",
+      "repeat": 1,
+      "span_id": "652edbfb15048221",
+      "start_ns": 1797197399017268500,
+      "status": "ok",
+      "steps": 2,
+      "suite": "A2",
+      "system": "mini",
+      "tokens_in": 6656,
+      "tokens_out": 793,
+      "trace_id": "ca2f84251fcede893d573665574824ff"
+    }
+  ],
+  [
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "umea_scholarship",
+      "model": "none",
+      "ms": 0.0857,
+      "name": "tool.list_pages",
+      "output": [
+        "umea_scholarship/1.txt",
+        "umea_scholarship/2.txt"
+      ],
+      "parent": "7081ab69e8289a7f",
+      "prompt_version": "none",
+      "span_id": "725d1baa6b8c3bfc",
+      "start_ns": 1797197460259964400,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "501509288c482b1679f62d11481e3555"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "umea_scholarship/1.txt",
+      "model": "none",
+      "ms": 0.2856,
+      "name": "tool.fetch",
+      "output": {
+        "fetched_at": "2026-10-25",
+        "page": "umea_scholarship/1.txt",
+        "sha256": "97663ac0b96b081ede76c5532516ac09dd014eb049b21c4c111e15df9018c643",
+        "url": "https://www.umu.se/en/education/application-and-admission/scholarships"
+      },
+      "parent": "7081ab69e8289a7f",
+      "prompt_version": "none",
+      "span_id": "52e264bd4e6d247f",
+      "start_ns": 1797197460260067100,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "501509288c482b1679f62d11481e3555"
+    },
+    {
+      "cost_usd": 0.007809,
+      "error": false,
+      "input": {
+        "key": "umea_scholarship/1.txt",
+        "max_completion_tokens": 4096,
+        "reasoning_effort": "low",
+        "schema_sha": "6966bf6e43a66ea278ffbd41c538970681e60c07e34a9f4dcde0217e06948267",
+        "seed": 7,
+        "system_sha256": "26cf66cf668ac8883519fb410b8780b6dc2008b8754d9976445cb2f85d083cd9",
+        "user_sha256": "16f594db1a0b8d5acdd348dc9ca2a2fc44198577cc29639cbc09a4d2790df953",
+        "snapshot": "eval/gt/pages/umea_scholarship/1.txt"
+      },
+      "model": "gpt-5.4-mini-2026-03-17",
+      "ms": 5062.4909,
+      "name": "tool.extract",
+      "output": {
+        "amount": {
+          "currency": null,
+          "full_coverage": null,
+          "period": null,
+          "quote": "Selected candidates receive a full or partial waiver of the tuition fee.",
+          "value": null
+        },
+        "dates": [
+          {
+            "cycle": "2027/28",
+            "date": "2027-01-15",
+            "granularity": "day",
+            "quote": "15 January: Deadline to have a Umeå University programme as priority 1 on University Admissions",
+            "scope": "global",
+            "scope_detail": "Timeline for 2027; priority 1 on University Admissions",
+            "type": "application"
+          },
+          {
+            "cycle": "2027/28",
+            "date": "2027-02-01",
+            "granularity": "day",
+            "quote": "1 February: Deadline to pay application fee on University Admissions",
+            "scope": "global",
+            "scope_detail": "Timeline for 2027; University Admissions application fee",
+            "type": "application"
+          },
+          {
+            "cycle": "2027/28",
+            "date": "2027-02-02",
+            "granularity": "day",
+            "quote": "2–5 February: A personal invitation will be sent out via email to all eligible students",
+            "scope": "global",
+            "scope_detail": "Timeline for 2027; personal invitation sent by email to eligible students",
+            "type": "opening"
+          },
+          {
+            "cycle": "2027/28",
+            "date": "2027-02-05",
+            "granularity": "day",
+            "quote": "2–5 February: A personal invitation will be sent out via email to all eligible students",
+            "scope": "global",
+            "scope_detail": "Timeline for 2027; personal invitation sent by email to eligible students",
+            "type": "opening"
+          },
+          {
+            "cycle": "2027/28",
+            "date": "2027-03-05",
+            "granularity": "day",
+            "quote": "5 March (23:59 CET): Deadline to register interest for a scholarship",
+            "scope": "global",
+            "scope_detail": "Timeline for 2027; register interest for a scholarship",
+            "type": "application"
+          },
+          {
+            "cycle": "2027/28",
+            "date": "2027-04",
+            "granularity": "month",
+            "quote": "Late April: Scholarship results are announced via email",
+            "scope": "global",
+            "scope_detail": "Timeline for 2027; scholarship results announced via email",
+            "type": "results"
+          }
+        ],
+        "eligibility_rules": [
+          {
+            "countries": [
+              "EU",
+              "EEA",
+              "CH"
+            ],
+            "field": "citizenship",
+            "policy": "exclude",
+            "quote": "are a citizen of a country outside of the EU/EEA and Switzerland;"
+          }
+        ]
+      },
+      "parent": "7081ab69e8289a7f",
+      "prompt_version": "1524cc095350f9e3a5a689610f6fa0f58bc7d83cad1b2310ddc8f5a5e0e3ad74",
+      "span_id": "b4180572eac143ba",
+      "start_ns": 1797197460262490200,
+      "tokens_in": 3932,
+      "tokens_out": 1080,
+      "trace_id": "501509288c482b1679f62d11481e3555"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "umea_scholarship/2.txt",
+      "model": "none",
+      "ms": 0.3677,
+      "name": "tool.fetch",
+      "output": {
+        "fetched_at": "2026-10-25",
+        "page": "umea_scholarship/2.txt",
+        "sha256": "3b831dccf604f04651d2d65eb574e59863931d0ab59d64b1d76a5a25a2c1140c",
+        "url": "https://www.umu.se/en/education/application-and-admission/key-dates-and-deadlines"
+      },
+      "parent": "7081ab69e8289a7f",
+      "prompt_version": "none",
+      "span_id": "9e590034243c9df9",
+      "start_ns": 1797197465325411000,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "501509288c482b1679f62d11481e3555"
+    },
+    {
+      "cost_usd": 0.0029475,
+      "error": false,
+      "input": {
+        "key": "umea_scholarship/2.txt",
+        "max_completion_tokens": 4096,
+        "reasoning_effort": "low",
+        "schema_sha": "6966bf6e43a66ea278ffbd41c538970681e60c07e34a9f4dcde0217e06948267",
+        "seed": 7,
+        "system_sha256": "26cf66cf668ac8883519fb410b8780b6dc2008b8754d9976445cb2f85d083cd9",
+        "user_sha256": "94ff23ef50009a220da66fefe5bc86aad345e0906d2e489f175c6d6f3ad1d0ab",
+        "snapshot": "eval/gt/pages/umea_scholarship/2.txt"
+      },
+      "model": "gpt-5.4-mini-2026-03-17",
+      "ms": 1373.6029,
+      "name": "tool.extract",
+      "output": {
+        "amount": null,
+        "dates": [],
+        "eligibility_rules": []
+      },
+      "parent": "7081ab69e8289a7f",
+      "prompt_version": "1524cc095350f9e3a5a689610f6fa0f58bc7d83cad1b2310ddc8f5a5e0e3ad74",
+      "span_id": "8b424981f94eacd5",
+      "start_ns": 1797197465327881000,
+      "tokens_in": 3168,
+      "tokens_out": 127,
+      "trace_id": "501509288c482b1679f62d11481e3555"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "umea_scholarship",
+      "model": "none",
+      "ms": 6442.0885,
+      "name": "extract.validate",
+      "output": {
+        "amount": null,
+        "application_deadlines": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-01-15",
+            "granularity": "day",
+            "page": "umea_scholarship/1.txt",
+            "quote": "15 January: Deadline to have a Umeå University programme as priority 1 on University Admissions",
+            "scope": "global",
+            "scope_detail": "Timeline for 2027; priority 1 on University Admissions",
+            "source_url": "https://www.umu.se/en/education/application-and-admission/scholarships"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-02-01",
+            "granularity": "day",
+            "page": "umea_scholarship/1.txt",
+            "quote": "1 February: Deadline to pay application fee on University Admissions",
+            "scope": "global",
+            "scope_detail": "Timeline for 2027; University Admissions application fee",
+            "source_url": "https://www.umu.se/en/education/application-and-admission/scholarships"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-03-05",
+            "granularity": "day",
+            "page": "umea_scholarship/1.txt",
+            "quote": "5 March (23:59 CET): Deadline to register interest for a scholarship",
+            "scope": "global",
+            "scope_detail": "Timeline for 2027; register interest for a scholarship",
+            "source_url": "https://www.umu.se/en/education/application-and-admission/scholarships"
+          }
+        ],
+        "eligibility": {
+          "P1": "conditional",
+          "P2": "conditional",
+          "P3": "conditional"
+        },
+        "eligibility_rules": [
+          {
+            "checked_at": "2026-10-25",
+            "countries": [
+              "EU",
+              "EEA",
+              "CH"
+            ],
+            "field": "citizenship",
+            "page": "umea_scholarship/1.txt",
+            "policy": "exclude",
+            "quote": "are a citizen of a country outside of the EU/EEA and Switzerland;",
+            "source_url": "https://www.umu.se/en/education/application-and-admission/scholarships"
+          }
+        ],
+        "other_dates": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-02-02",
+            "granularity": "day",
+            "page": "umea_scholarship/1.txt",
+            "quote": "2–5 February: A personal invitation will be sent out via email to all eligible students",
+            "scope": "global",
+            "scope_detail": "Timeline for 2027; personal invitation sent by email to eligible students",
+            "source_url": "https://www.umu.se/en/education/application-and-admission/scholarships",
+            "type": "opening"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-02-05",
+            "granularity": "day",
+            "page": "umea_scholarship/1.txt",
+            "quote": "2–5 February: A personal invitation will be sent out via email to all eligible students",
+            "scope": "global",
+            "scope_detail": "Timeline for 2027; personal invitation sent by email to eligible students",
+            "source_url": "https://www.umu.se/en/education/application-and-admission/scholarships",
+            "type": "opening"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-04",
+            "granularity": "month",
+            "page": "umea_scholarship/1.txt",
+            "quote": "Late April: Scholarship results are announced via email",
+            "scope": "global",
+            "scope_detail": "Timeline for 2027; scholarship results announced via email",
+            "source_url": "https://www.umu.se/en/education/application-and-admission/scholarships",
+            "type": "results"
+          }
+        ],
+        "pages_failed": [],
+        "pages_read": [
+          "umea_scholarship/1.txt",
+          "umea_scholarship/2.txt"
+        ],
+        "rejected": [
+          {
+            "item": {
+              "currency": null,
+              "full_coverage": null,
+              "period": null,
+              "quote": "Selected candidates receive a full or partial waiver of the tuition fee.",
+              "value": null
+            },
+            "page": "umea_scholarship/1.txt",
+            "reason": "amount: цитата не найдена или пусто"
+          }
+        ]
+      },
+      "parent": "8bed9700e2e7d145",
+      "prompt_version": "none",
+      "span_id": "7081ab69e8289a7f",
+      "start_ns": 1797197460259920700,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "501509288c482b1679f62d11481e3555"
+    },
+    {
+      "cost_usd": 0.0107565,
+      "error": false,
+      "escalation": false,
+      "input": {
+        "id": "umea_scholarship",
+        "name": "Umeå University scholarships for fee-paying students",
+        "turn": 0
+      },
+      "model": "gpt-5.4-mini-2026-03-17",
+      "ms": 6442.2414,
+      "name": "request",
+      "output": {
+        "amount": null,
+        "application_deadlines": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-01-15",
+            "granularity": "day",
+            "page": "umea_scholarship/1.txt",
+            "quote": "15 January: Deadline to have a Umeå University programme as priority 1 on University Admissions",
+            "scope": "global",
+            "scope_detail": "Timeline for 2027; priority 1 on University Admissions",
+            "source_url": "https://www.umu.se/en/education/application-and-admission/scholarships"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-02-01",
+            "granularity": "day",
+            "page": "umea_scholarship/1.txt",
+            "quote": "1 February: Deadline to pay application fee on University Admissions",
+            "scope": "global",
+            "scope_detail": "Timeline for 2027; University Admissions application fee",
+            "source_url": "https://www.umu.se/en/education/application-and-admission/scholarships"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-03-05",
+            "granularity": "day",
+            "page": "umea_scholarship/1.txt",
+            "quote": "5 March (23:59 CET): Deadline to register interest for a scholarship",
+            "scope": "global",
+            "scope_detail": "Timeline for 2027; register interest for a scholarship",
+            "source_url": "https://www.umu.se/en/education/application-and-admission/scholarships"
+          }
+        ],
+        "eligibility": {
+          "P1": "conditional",
+          "P2": "conditional",
+          "P3": "conditional"
+        },
+        "eligibility_rules": [
+          {
+            "checked_at": "2026-10-25",
+            "countries": [
+              "EU",
+              "EEA",
+              "CH"
+            ],
+            "field": "citizenship",
+            "page": "umea_scholarship/1.txt",
+            "policy": "exclude",
+            "quote": "are a citizen of a country outside of the EU/EEA and Switzerland;",
+            "source_url": "https://www.umu.se/en/education/application-and-admission/scholarships"
+          }
+        ],
+        "other_dates": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-02-02",
+            "granularity": "day",
+            "page": "umea_scholarship/1.txt",
+            "quote": "2–5 February: A personal invitation will be sent out via email to all eligible students",
+            "scope": "global",
+            "scope_detail": "Timeline for 2027; personal invitation sent by email to eligible students",
+            "source_url": "https://www.umu.se/en/education/application-and-admission/scholarships",
+            "type": "opening"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-02-05",
+            "granularity": "day",
+            "page": "umea_scholarship/1.txt",
+            "quote": "2–5 February: A personal invitation will be sent out via email to all eligible students",
+            "scope": "global",
+            "scope_detail": "Timeline for 2027; personal invitation sent by email to eligible students",
+            "source_url": "https://www.umu.se/en/education/application-and-admission/scholarships",
+            "type": "opening"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-04",
+            "granularity": "month",
+            "page": "umea_scholarship/1.txt",
+            "quote": "Late April: Scholarship results are announced via email",
+            "scope": "global",
+            "scope_detail": "Timeline for 2027; scholarship results announced via email",
+            "source_url": "https://www.umu.se/en/education/application-and-admission/scholarships",
+            "type": "results"
+          }
+        ],
+        "pages_failed": [],
+        "pages_read": [
+          "umea_scholarship/1.txt",
+          "umea_scholarship/2.txt"
+        ],
+        "rejected": [
+          {
+            "item": {
+              "currency": null,
+              "full_coverage": null,
+              "period": null,
+              "quote": "Selected candidates receive a full or partial waiver of the tuition fee.",
+              "value": null
+            },
+            "page": "umea_scholarship/1.txt",
+            "reason": "amount: цитата не найдена или пусто"
+          }
+        ]
+      },
+      "parent": null,
+      "prompt_version": "1524cc095350f9e3a5a689610f6fa0f58bc7d83cad1b2310ddc8f5a5e0e3ad74",
+      "repeat": 1,
+      "span_id": "8bed9700e2e7d145",
+      "start_ns": 1797197460259839900,
+      "status": "ok",
+      "steps": 2,
+      "suite": "A2",
+      "system": "mini",
+      "tokens_in": 7100,
+      "tokens_out": 1207,
+      "trace_id": "501509288c482b1679f62d11481e3555"
+    }
+  ]
+]
