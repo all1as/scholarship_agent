@@ -13,10 +13,10 @@ import json
 import sys
 from pathlib import Path
 
-from .core import Budget
+from .core import Budget, Task
 from .metrics import score_extract
 from .scenarios import run_scenarios
-from .runner import extract_tasks, now, run_tasks, save_run
+from .runner import RUNS, extract_tasks, now, run_tasks, save_run, visible_ids
 from .systems import get_system
 from .tools import contracts_markdown
 
@@ -29,13 +29,33 @@ def cmd_run(a: argparse.Namespace) -> None:
     import time
     system = get_system(a.system, **({"model": a.model} if a.model else {}))
     budget = Budget(max_steps=a.max_steps, max_cost_usd=a.max_cost)
-    tasks, labels = extract_tasks(a.ids.split(",") if a.ids else None)
+    root, part, allowed = RUNS, "visible", None
+    if a.full:
+        # Полный набор v1 (КТ4): метки отложенной части расшифровываются только в памяти, результаты — в
+        # runs/kt4/full/extract (исключён из Git). Метрики считаются ещё и отдельно по видимой и отложенной частям.
+        from .frozen import dataset
+        labels = dataset(True)[0]
+        tasks = [Task(i, "extract", {"scholarship_id": i, "name": labels[i]["name"]}, labels[i]) for i in sorted(labels)]
+        root, part, allowed = RUNS / "kt4" / "full" / "extract", "full", set(labels)
+    else:
+        tasks, labels = extract_tasks(a.ids.split(",") if a.ids else None)
     tasks = tasks[: a.limit] if a.limit else tasks
-    started, t0 = now()
-    results = run_tasks(system, tasks, budget, workers=a.workers)
-    per_task, metrics = score_extract(results, labels)
     note = f"{a.note} [workers={a.workers}]".strip()
-    out = save_run(system, a.suite, budget, results, metrics, per_task, started, time.perf_counter() - t0, note, tasks=tasks)
+    for repeat in range(1, a.repeats + 1):
+        started, t0 = now()
+        results = run_tasks(system, tasks, budget, workers=a.workers, allowed_ids=allowed)
+        per_task, metrics = score_extract(results, labels)
+        if a.full:
+            vis = visible_ids()
+            for split, keep in (("visible", lambda i: i in vis), ("heldout", lambda i: i not in vis)):
+                metrics[f"split_{split}"] = score_extract([r for r in results if keep(r.task_id)], labels)[1]
+        rep_note = note + (f" [repeat {repeat}/{a.repeats}]" if a.repeats > 1 else "")
+        out = save_run(system, a.suite, budget, results, metrics, per_task, started, time.perf_counter() - t0,
+                       rep_note, tasks=tasks, root=root, part=part)
+        _print_run(out, metrics)
+
+
+def _print_run(out: Path, metrics: dict) -> None:
     meta = json.loads((out / "meta.json").read_text(encoding="utf-8"))
     print(json.dumps({"run": str(out.relative_to(Path.cwd())) if out.is_relative_to(Path.cwd()) else str(out),
                       "metrics": metrics, "totals": meta["totals"]}, ensure_ascii=False, indent=2))
@@ -75,6 +95,8 @@ def main() -> None:
     r.add_argument("--max-cost", type=float, default=0.05)
     r.add_argument("--note", default="")
     r.add_argument("--workers", type=int, default=1, help="параллельных задач (потоков); стоимость не меняется")
+    r.add_argument("--full", action="store_true", help="полный набор v1 с отложенной частью (нужен HELDOUT_KEY)")
+    r.add_argument("--repeats", type=int, default=1)
     scenarios =sub.add_parser("scenarios")
     scenarios.add_argument("--only")
     c = sub.add_parser("compare")
