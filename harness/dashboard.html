@@ -18,8 +18,9 @@
 <script>
 const {rows,meta,examples}=/*DATA*/;
 const el=id=>document.getElementById(id), sum=(a,k)=>a.reduce((s,x)=>s+Number(x[k]||0),0);
+const llmName=(meta.extraction&&meta.extraction.model)||'GPT-5.4 mini';
 if(meta.systems.includes('mini')){
- el('system').add(new Option('GPT-5.4 mini','mini'));
+ el('system').add(new Option('LLM: '+llmName,'mini'));
  el('system').value='mini';
  el('suite').value='A2';
 }
@@ -30,8 +31,9 @@ const latency=(a,k)=>q(a,k,.5)+' / '+q(a,k,.95);
 const escapeText=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 function table(head,body){return '<table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
 el('subtitle').textContent='Eval v1 · '+rows.length+' запросов · '+meta.repeats+' повтора · '+(meta.full?'SHA-256 отложенной части проверен':'Доступная часть · A2 оценено 70 из 100 · B 81 из 120 · A4 29 из 38');
-if(meta.mode==='combined')el('subtitle').textContent+=' · GPT-5.4 mini · $'+meta.api_usd.toFixed(3)+' всего';
-el('cmd').textContent='python -m harness.kt4 show TRACE_ID'+(meta.mode==='combined'?' --out runs/kt4/full/mini/report':meta.full?' --full':'');
+if(meta.mode==='combined')el('subtitle').textContent+=' · '+llmName+' · $'+meta.api_usd.toFixed(3)+' всего';
+if(meta.mode==='public-visible')el('subtitle').textContent+=' · '+llmName+' · отложенная часть исключена';
+el('cmd').textContent='python -m harness.kt4 show TRACE_ID'+(meta.mode==='combined'?' --out runs/kt4/full/mini/report':meta.mode==='public-visible'?' --out '+meta.source+'  (полный отчёт — только локально)':meta.full?' --full':'');
 for(let i=1;i<=meta.repeats;i++)el('rep').add(new Option(i,i));
 examples.forEach((g,i)=>el('example').add(new Option(g.at(-1).system+' · '+g.at(-1).input.id+' · '+g.at(-1).trace_id,i)));
 function draw(){

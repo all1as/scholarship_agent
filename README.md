@@ -16,6 +16,8 @@ uv run python -m harness run --system llm --model gpt-6.1-terra --workers 6 --fu
 
 Прогоны видимой части сохраняются в `runs/`, полного набора — в `runs/kt4/full/extract/`, эта папка вне Git.
 
+**Дашборд итоговой системы:** [`runs/kt4/public-terra/index.html`](runs/kt4/public-terra/index.html). Это `gpt-6.1-terra` рядом с B1 и notebook, только видимая часть eval v1, 3 повтора: трейсы, P50/P95, стоимость, метрики памяти, примеры. Собирается из локального полного отчёта командой `uv run python -m harness.public_report terra-final`. Числа по отложенной части есть только сводные, в design doc (7.10–7.11).
+
 ## КТ4 • локальная демонстрация
 
 Итоговый прогон от 14 декабря описан в [разделе 7.9](docs/design_doc.md#79-полный-прогон-v1-после-проверки-sha-256). Для ревью доступны [агрегаты](runs/kt4/summary/aggregate.json) и [три примера mini на открытых страницах](runs/kt4/summary/visible-traces.json). Полный локальный дашборд находится в `runs/kt4/full/mini/report/index.html`. Закрытые результаты исключены из Git.
