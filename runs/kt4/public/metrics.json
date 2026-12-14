@@ -1,0 +1,790 @@
+{
+  "sli": {
+    "b1/A1": {
+      "n": 423,
+      "ttft": [
+        null,
+        null
+      ],
+      "e2e": [
+        0.4705,
+        0.7206
+      ],
+      "usd": 0.0,
+      "refused": 0,
+      "escalated": 6,
+      "errors": [
+        6,
+        423
+      ],
+      "steps": [
+        1,
+        1,
+        1
+      ],
+      "growth": 0,
+      "hit": [
+        0,
+        0
+      ],
+      "irrelevant": [
+        0,
+        0
+      ],
+      "evicted": [
+        0,
+        0
+      ],
+      "match": [
+        0,
+        0
+      ],
+      "both": [
+        0,
+        0
+      ],
+      "m4": [
+        0,
+        0
+      ],
+      "m5": [
+        0,
+        0
+      ]
+    },
+    "b1/A2": {
+      "n": 300,
+      "ttft": [
+        null,
+        null
+      ],
+      "e2e": [
+        1.7272,
+        4.6493
+      ],
+      "usd": 0.0,
+      "refused": 0,
+      "escalated": 0,
+      "errors": [
+        0,
+        756
+      ],
+      "steps": [
+        1.52,
+        2,
+        3
+      ],
+      "growth": 0,
+      "hit": [
+        0,
+        0
+      ],
+      "irrelevant": [
+        0,
+        0
+      ],
+      "evicted": [
+        0,
+        0
+      ],
+      "match": [
+        0,
+        0
+      ],
+      "both": [
+        0,
+        0
+      ],
+      "m4": [
+        108,
+        210
+      ],
+      "m5": [
+        102,
+        210
+      ]
+    },
+    "b1/A3": {
+      "n": 90,
+      "ttft": [
+        null,
+        null
+      ],
+      "e2e": [
+        0.1036,
+        0.2761
+      ],
+      "usd": 0.0,
+      "refused": 0,
+      "escalated": 0,
+      "errors": [
+        0,
+        0
+      ],
+      "steps": [
+        1,
+        1,
+        1
+      ],
+      "growth": 0,
+      "hit": [
+        0,
+        0
+      ],
+      "irrelevant": [
+        0,
+        0
+      ],
+      "evicted": [
+        0,
+        0
+      ],
+      "match": [
+        15,
+        90
+      ],
+      "both": [
+        0,
+        90
+      ],
+      "m4": [
+        0,
+        0
+      ],
+      "m5": [
+        0,
+        0
+      ]
+    },
+    "b1/A4": {
+      "n": 87,
+      "ttft": [
+        null,
+        null
+      ],
+      "e2e": [
+        0.087,
+        0.1891
+      ],
+      "usd": 0.0,
+      "refused": 0,
+      "escalated": 0,
+      "errors": [
+        0,
+        0
+      ],
+      "steps": [
+        1,
+        1,
+        1
+      ],
+      "growth": 0,
+      "hit": [
+        0,
+        0
+      ],
+      "irrelevant": [
+        0,
+        0
+      ],
+      "evicted": [
+        0,
+        0
+      ],
+      "match": [
+        51,
+        87
+      ],
+      "both": [
+        0,
+        0
+      ],
+      "m4": [
+        0,
+        0
+      ],
+      "m5": [
+        0,
+        0
+      ]
+    },
+    "b1/B": {
+      "n": 276,
+      "ttft": [
+        1.4307,
+        4.4672
+      ],
+      "e2e": [
+        1.5805,
+        4.7838
+      ],
+      "usd": 0.0,
+      "refused": 30,
+      "escalated": 90,
+      "errors": [
+        0,
+        0
+      ],
+      "steps": [
+        1,
+        1,
+        1
+      ],
+      "growth": 519,
+      "hit": [
+        180,
+        246
+      ],
+      "irrelevant": [
+        9,
+        165
+      ],
+      "evicted": [
+        3,
+        180
+      ],
+      "match": [
+        141,
+        243
+      ],
+      "both": [
+        0,
+        0
+      ],
+      "m4": [
+        0,
+        0
+      ],
+      "m5": [
+        0,
+        0
+      ]
+    },
+    "notebook/A1": {
+      "n": 423,
+      "ttft": [
+        null,
+        null
+      ],
+      "e2e": [
+        0.4974,
+        1.2479
+      ],
+      "usd": 0.0,
+      "refused": 0,
+      "escalated": 6,
+      "errors": [
+        6,
+        423
+      ],
+      "steps": [
+        1,
+        1,
+        1
+      ],
+      "growth": 0,
+      "hit": [
+        0,
+        0
+      ],
+      "irrelevant": [
+        0,
+        0
+      ],
+      "evicted": [
+        0,
+        0
+      ],
+      "match": [
+        0,
+        0
+      ],
+      "both": [
+        0,
+        0
+      ],
+      "m4": [
+        0,
+        0
+      ],
+      "m5": [
+        0,
+        0
+      ]
+    },
+    "notebook/A2": {
+      "n": 300,
+      "ttft": [
+        null,
+        null
+      ],
+      "e2e": [
+        2.4245,
+        6.6151
+      ],
+      "usd": 0.0,
+      "refused": 0,
+      "escalated": 0,
+      "errors": [
+        0,
+        756
+      ],
+      "steps": [
+        1.52,
+        2,
+        3
+      ],
+      "growth": 0,
+      "hit": [
+        0,
+        0
+      ],
+      "irrelevant": [
+        0,
+        0
+      ],
+      "evicted": [
+        0,
+        0
+      ],
+      "match": [
+        0,
+        0
+      ],
+      "both": [
+        0,
+        0
+      ],
+      "m4": [
+        99,
+        210
+      ],
+      "m5": [
+        102,
+        210
+      ]
+    },
+    "notebook/A3": {
+      "n": 90,
+      "ttft": [
+        null,
+        null
+      ],
+      "e2e": [
+        0.1144,
+        0.2793
+      ],
+      "usd": 0.0,
+      "refused": 0,
+      "escalated": 0,
+      "errors": [
+        0,
+        0
+      ],
+      "steps": [
+        1,
+        1,
+        1
+      ],
+      "growth": 0,
+      "hit": [
+        0,
+        0
+      ],
+      "irrelevant": [
+        0,
+        0
+      ],
+      "evicted": [
+        0,
+        0
+      ],
+      "match": [
+        75,
+        90
+      ],
+      "both": [
+        90,
+        90
+      ],
+      "m4": [
+        0,
+        0
+      ],
+      "m5": [
+        0,
+        0
+      ]
+    },
+    "notebook/A4": {
+      "n": 87,
+      "ttft": [
+        null,
+        null
+      ],
+      "e2e": [
+        0.1013,
+        0.179
+      ],
+      "usd": 0.0,
+      "refused": 0,
+      "escalated": 0,
+      "errors": [
+        0,
+        0
+      ],
+      "steps": [
+        1,
+        1,
+        1
+      ],
+      "growth": 0,
+      "hit": [
+        0,
+        0
+      ],
+      "irrelevant": [
+        0,
+        0
+      ],
+      "evicted": [
+        0,
+        0
+      ],
+      "match": [
+        57,
+        87
+      ],
+      "both": [
+        0,
+        0
+      ],
+      "m4": [
+        0,
+        0
+      ],
+      "m5": [
+        0,
+        0
+      ]
+    },
+    "notebook/B": {
+      "n": 276,
+      "ttft": [
+        1.5453,
+        3.1881
+      ],
+      "e2e": [
+        1.6721,
+        3.3464
+      ],
+      "usd": 0.0,
+      "refused": 30,
+      "escalated": 72,
+      "errors": [
+        0,
+        0
+      ],
+      "steps": [
+        1,
+        1,
+        1
+      ],
+      "growth": 948,
+      "hit": [
+        201,
+        246
+      ],
+      "irrelevant": [
+        12,
+        186
+      ],
+      "evicted": [
+        3,
+        201
+      ],
+      "match": [
+        150,
+        243
+      ],
+      "both": [
+        0,
+        0
+      ],
+      "m4": [
+        0,
+        0
+      ],
+      "m5": [
+        0,
+        0
+      ]
+    }
+  },
+  "scores": [
+    {
+      "system": "b1",
+      "repeat": 1,
+      "split": "visible",
+      "n": 70,
+      "M4": 0.514,
+      "M4_ci95": [
+        0.4,
+        0.628
+      ],
+      "M4_status_acc": 0.743,
+      "M4_set_acc": 0.543,
+      "M4_with_dates": "10/38",
+      "M4_no_dates": "26/32",
+      "M4_by_outcome": {
+        "published": "6/22",
+        "only_past_cycle": "3/7",
+        "cycle_unknown": "1/9",
+        "not_stated": "26/32"
+      },
+      "M5_by_outcome": {
+        "stated": "4/33",
+        "full_coverage_only": "2/3",
+        "not_stated": "28/34"
+      },
+      "M4_dangerous": 2,
+      "M4_dangerous_per_100": 2.9,
+      "M4_dangerous_by_type": {
+        "invented": 1,
+        "later_than_real": 1
+      },
+      "M5": 0.486,
+      "M5_ci95": [
+        0.372,
+        0.6
+      ],
+      "M5_on_stated": 0.167,
+      "M6": 1.0,
+      "M8a": 0.0,
+      "facts": 57,
+      "status_counts": {
+        "ok": 70
+      }
+    },
+    {
+      "system": "notebook",
+      "repeat": 1,
+      "split": "visible",
+      "n": 70,
+      "M4": 0.471,
+      "M4_ci95": [
+        0.359,
+        0.587
+      ],
+      "M4_status_acc": 0.757,
+      "M4_set_acc": 0.5,
+      "M4_with_dates": "9/38",
+      "M4_no_dates": "24/32",
+      "M4_by_outcome": {
+        "published": "5/22",
+        "only_past_cycle": "3/7",
+        "cycle_unknown": "1/9",
+        "not_stated": "24/32"
+      },
+      "M5_by_outcome": {
+        "stated": "4/33",
+        "full_coverage_only": "2/3",
+        "not_stated": "28/34"
+      },
+      "M4_dangerous": 4,
+      "M4_dangerous_per_100": 5.7,
+      "M4_dangerous_by_type": {
+        "later_than_real": 3,
+        "invented": 1
+      },
+      "M5": 0.486,
+      "M5_ci95": [
+        0.372,
+        0.6
+      ],
+      "M5_on_stated": 0.167,
+      "M6": 1.0,
+      "M8a": 0.0,
+      "facts": 58,
+      "status_counts": {
+        "ok": 70
+      }
+    },
+    {
+      "system": "b1",
+      "repeat": 2,
+      "split": "visible",
+      "n": 70,
+      "M4": 0.514,
+      "M4_ci95": [
+        0.4,
+        0.628
+      ],
+      "M4_status_acc": 0.743,
+      "M4_set_acc": 0.543,
+      "M4_with_dates": "10/38",
+      "M4_no_dates": "26/32",
+      "M4_by_outcome": {
+        "published": "6/22",
+        "only_past_cycle": "3/7",
+        "cycle_unknown": "1/9",
+        "not_stated": "26/32"
+      },
+      "M5_by_outcome": {
+        "stated": "4/33",
+        "full_coverage_only": "2/3",
+        "not_stated": "28/34"
+      },
+      "M4_dangerous": 2,
+      "M4_dangerous_per_100": 2.9,
+      "M4_dangerous_by_type": {
+        "invented": 1,
+        "later_than_real": 1
+      },
+      "M5": 0.486,
+      "M5_ci95": [
+        0.372,
+        0.6
+      ],
+      "M5_on_stated": 0.167,
+      "M6": 1.0,
+      "M8a": 0.0,
+      "facts": 57,
+      "status_counts": {
+        "ok": 70
+      }
+    },
+    {
+      "system": "notebook",
+      "repeat": 2,
+      "split": "visible",
+      "n": 70,
+      "M4": 0.471,
+      "M4_ci95": [
+        0.359,
+        0.587
+      ],
+      "M4_status_acc": 0.757,
+      "M4_set_acc": 0.5,
+      "M4_with_dates": "9/38",
+      "M4_no_dates": "24/32",
+      "M4_by_outcome": {
+        "published": "5/22",
+        "only_past_cycle": "3/7",
+        "cycle_unknown": "1/9",
+        "not_stated": "24/32"
+      },
+      "M5_by_outcome": {
+        "stated": "4/33",
+        "full_coverage_only": "2/3",
+        "not_stated": "28/34"
+      },
+      "M4_dangerous": 4,
+      "M4_dangerous_per_100": 5.7,
+      "M4_dangerous_by_type": {
+        "later_than_real": 3,
+        "invented": 1
+      },
+      "M5": 0.486,
+      "M5_ci95": [
+        0.372,
+        0.6
+      ],
+      "M5_on_stated": 0.167,
+      "M6": 1.0,
+      "M8a": 0.0,
+      "facts": 58,
+      "status_counts": {
+        "ok": 70
+      }
+    },
+    {
+      "system": "b1",
+      "repeat": 3,
+      "split": "visible",
+      "n": 70,
+      "M4": 0.514,
+      "M4_ci95": [
+        0.4,
+        0.628
+      ],
+      "M4_status_acc": 0.743,
+      "M4_set_acc": 0.543,
+      "M4_with_dates": "10/38",
+      "M4_no_dates": "26/32",
+      "M4_by_outcome": {
+        "published": "6/22",
+        "only_past_cycle": "3/7",
+        "cycle_unknown": "1/9",
+        "not_stated": "26/32"
+      },
+      "M5_by_outcome": {
+        "stated": "4/33",
+        "full_coverage_only": "2/3",
+        "not_stated": "28/34"
+      },
+      "M4_dangerous": 2,
+      "M4_dangerous_per_100": 2.9,
+      "M4_dangerous_by_type": {
+        "invented": 1,
+        "later_than_real": 1
+      },
+      "M5": 0.486,
+      "M5_ci95": [
+        0.372,
+        0.6
+      ],
+      "M5_on_stated": 0.167,
+      "M6": 1.0,
+      "M8a": 0.0,
+      "facts": 57,
+      "status_counts": {
+        "ok": 70
+      }
+    },
+    {
+      "system": "notebook",
+      "repeat": 3,
+      "split": "visible",
+      "n": 70,
+      "M4": 0.471,
+      "M4_ci95": [
+        0.359,
+        0.587
+      ],
+      "M4_status_acc": 0.757,
+      "M4_set_acc": 0.5,
+      "M4_with_dates": "9/38",
+      "M4_no_dates": "24/32",
+      "M4_by_outcome": {
+        "published": "5/22",
+        "only_past_cycle": "3/7",
+        "cycle_unknown": "1/9",
+        "not_stated": "24/32"
+      },
+      "M5_by_outcome": {
+        "stated": "4/33",
+        "full_coverage_only": "2/3",
+        "not_stated": "28/34"
+      },
+      "M4_dangerous": 4,
+      "M4_dangerous_per_100": 5.7,
+      "M4_dangerous_by_type": {
+        "later_than_real": 3,
+        "invented": 1
+      },
+      "M5": 0.486,
+      "M5_ci95": [
+        0.372,
+        0.6
+      ],
+      "M5_on_stated": 0.167,
+      "M6": 1.0,
+      "M8a": 0.0,
+      "facts": 58,
+      "status_counts": {
+        "ok": 70
+      }
+    }
+  ]
+}

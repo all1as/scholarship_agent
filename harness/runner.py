@@ -55,38 +55,49 @@ def git_state() -> dict:
             "dirty": bool(git("status", "--porcelain", "--", "harness", "eval"))}
 
 
-def eval_fingerprint() -> dict:
+def eval_fingerprint(ids: set[str] | None = None, part: str = "visible") -> dict:
     files = ["labels_a.jsonl", "split.csv", "pages/manifest.csv", "conflicts.jsonl",
              "duplicates.jsonl", "reference_list.csv"]
     snapshots = {str(p.relative_to(GT).as_posix()): sha256_file(p)
-                 for sid in sorted(visible_ids()) for p in sorted((GT / "pages" / sid).glob("*.txt"))}
-    return {"version": EVAL_VERSION, "part": "visible", "clock": EVAL_DATE,
-            "visible_snapshots_sha256": hashlib.sha256(json.dumps(snapshots, sort_keys=True).encode()).hexdigest(),
+                 for sid in sorted(ids or visible_ids()) for p in sorted((GT / "pages" / sid).glob("*.txt"))}
+    key = "visible_snapshots_sha256" if part == "visible" else "snapshots_sha256"
+    return {"version": EVAL_VERSION, "part": part, "clock": EVAL_DATE,
+            key: hashlib.sha256(json.dumps(snapshots, sort_keys=True).encode()).hexdigest(),
             "sha256": {f: sha256_file(GT / f) for f in files}}
 
 
-def run_tasks(system: System, tasks: list[Task], budget: Budget, faults: dict | None = None) -> list[Result]:
-    allowed = visible_ids()
-    results = []
-    for task in tasks:
-        meter = Meter(Budget(**task.input["budget"]) if "budget" in task.input else budget)
-        holder: dict = {}
-        ctx = Context(tools=Toolbox(lambda: holder["ctx"], faults=(faults or {}).get(task.id) or task.input.get("faults"),
-                                    allowed_ids=allowed, limits=task.input.get("tool_limits")), meter=meter)
-        holder["ctx"] = ctx
-        stop = None
-        try:
-            status, output = system.run(Task(task.id, task.kind, task.input), ctx)
-            meter.check()
-        except BudgetExceeded as e:
-            status, output, stop = BUDGET, {**ctx.partial, "_partial": True}, f"{e.limit}: {e.used}/{e.allowed}"
-            ctx.log("stop", reason="budget", limit=e.limit)
-        except ToolError as e:
-            status, output, stop = ERROR, {**ctx.partial, "_partial": True}, f"unhandled tool error {e.tool}:{e.code}"
-        except Exception as e:  # дефект системы — фиксируем, но прогон не роняем
-            status, output, stop = ERROR, {**ctx.partial, "_partial": True}, f"{type(e).__name__}: {e}"
-        results.append(Result(task.id, status, output, meter.usage(), stop, ctx.trace))
-    return results
+def run_tasks(system: System, tasks: list[Task], budget: Budget, faults: dict | None = None,
+              workers: int = 1, allowed_ids: set[str] | None = None) -> list[Result]:
+    """Задачи независимы (свой счётчик бюджета, свои инструменты, свой трейс), поэтому их можно выполнять
+    параллельно потоками. Порядок результатов совпадает с порядком задач при любом числе потоков.
+    allowed_ids — какие снимки инструменты вправе читать; по умолчанию только видимая часть."""
+    allowed = allowed_ids if allowed_ids is not None else visible_ids()
+    run = lambda task: _run_one(system, task, budget, faults, allowed)
+    if workers <= 1:
+        return [run(t) for t in tasks]
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(run, tasks))
+
+
+def _run_one(system: System, task: Task, budget: Budget, faults: dict | None, allowed) -> Result:
+    meter = Meter(Budget(**task.input["budget"]) if "budget" in task.input else budget)
+    holder: dict = {}
+    ctx = Context(tools=Toolbox(lambda: holder["ctx"], faults=(faults or {}).get(task.id) or task.input.get("faults"),
+                                allowed_ids=allowed, limits=task.input.get("tool_limits")), meter=meter)
+    holder["ctx"] = ctx
+    stop = None
+    try:
+        status, output = system.run(Task(task.id, task.kind, task.input), ctx)
+        meter.check()
+    except BudgetExceeded as e:
+        status, output, stop = BUDGET, {**ctx.partial, "_partial": True}, f"{e.limit}: {e.used}/{e.allowed}"
+        ctx.log("stop", reason="budget", limit=e.limit)
+    except ToolError as e:
+        status, output, stop = ERROR, {**ctx.partial, "_partial": True}, f"unhandled tool error {e.tool}:{e.code}"
+    except Exception as e:  # дефект системы — фиксируем, но прогон не роняем
+        status, output, stop = ERROR, {**ctx.partial, "_partial": True}, f"{type(e).__name__}: {e}"
+    return Result(task.id, status, output, meter.usage(), stop, ctx.trace)
 
 
 def _pct(xs: list[float], q: float) -> float:
@@ -97,9 +108,12 @@ def _pct(xs: list[float], q: float) -> float:
 
 
 def save_run(system: System, suite: str, budget: Budget, results: list[Result], metrics: dict,
-             per_task: list[dict], started: datetime, wall: float, note: str = "", *, tasks: list[Task]) -> Path:
-    run_id = f"{started.strftime('%Y%m%d-%H%M%S-%f')}_{system.name}_{suite}"
-    out = RUNS / run_id
+             per_task: list[dict], started: datetime, wall: float, note: str = "", *, tasks: list[Task],
+             root: Path = RUNS, part: str = "visible") -> Path:
+    """root — каталог прогонов. Прогоны с отложенной частью пишутся в runs/kt4/full (исключён из Git):
+    в results.jsonl и scholarships.csv лежат извлечённые значения и цитаты закрытых стипендий."""
+    run_id = f"{started.strftime('%Y%m%d-%H%M%S-%f')}_{system.name}_{suite}" + ("" if part == "visible" else f"_{part}")
+    out = root / run_id
     out.mkdir(parents=True)
     secs = [r.usage["seconds"] for r in results]
     totals = {
@@ -114,7 +128,8 @@ def save_run(system: System, suite: str, budget: Budget, results: list[Result], 
     meta = {
         "run_id": run_id, "started_at": started.isoformat(timespec="seconds"), "suite": suite, "note": note,
         "system": {"name": system.name, **system.config()},
-        "budget_per_task": budget.__dict__, "eval_set": eval_fingerprint(), "git": git_state(),
+        "budget_per_task": budget.__dict__, "eval_set": eval_fingerprint(None if part == "visible" else {t.id for t in tasks}, part),
+        "git": git_state(),
         "python": platform.python_version(), "totals": totals,
     }
     meta["task_ids"] = [task.id for task in tasks]
@@ -126,13 +141,17 @@ def save_run(system: System, suite: str, budget: Budget, results: list[Result], 
                               for p in sorted((ROOT / "harness").rglob("*")) if p.suffix in {".py", ".json"}}
     (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     (out / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
+    if suite == "extract":
+        from .eligibility import export_csv
+        export_csv(out / "scholarships.csv", results, {t.id: t.input["name"] for t in tasks},
+                   started.astimezone().date())
     with open(out / "results.jsonl", "w", encoding="utf-8") as f:
         for r in results:
             f.write(json.dumps(r.__dict__, ensure_ascii=False) + "\n")
     with open(out / "per_task.jsonl", "w", encoding="utf-8") as f:
         for row in per_task:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
-    index = RUNS / "index.csv"
+    index = root / "index.csv"
     new = not index.exists()
     with open(index, "a", encoding="utf-8", newline="") as f:
         w = csv.writer(f)

@@ -1,0 +1,30 @@
+{"fid": "f01", "value_ok": true, "type_ok": true, "cycle_ok": true, "scope_ok": true, "comment": "Окно подачи на стипендию до середины января 2027, приём 2027 года."}
+{"fid": "f02", "value_ok": true, "type_ok": true, "cycle_ok": true, "scope_ok": true, "comment": "Шапка страницы говорит об академическом годе 2026-2027, но окно октябрь 2026 – февраль 2027 и результаты в мае 2027 указывают на старт 2027/28."}
+{"fid": "f03", "value_ok": true, "type_ok": true, "cycle_ok": null, "scope_ok": true, "comment": ""}
+{"fid": "f04", "value_ok": true, "type_ok": true, "cycle_ok": true, "scope_ok": true, "comment": "Первый раунд; старт обучения в январе или сентябре 2027."}
+{"fid": "f05", "value_ok": true, "type_ok": true, "cycle_ok": true, "scope_ok": true, "comment": ""}
+{"fid": "f06", "value_ok": true, "type_ok": true, "cycle_ok": null, "scope_ok": true, "comment": ""}
+{"fid": "f07", "value_ok": true, "type_ok": true, "cycle_ok": true, "scope_ok": true, "comment": "Цикл выведен правилом по году даты, страница набор явно не называет."}
+{"fid": "f08", "value_ok": true, "type_ok": true, "cycle_ok": null, "scope_ok": true, "comment": ""}
+{"fid": "f09", "value_ok": true, "type_ok": true, "cycle_ok": null, "scope_ok": true, "comment": ""}
+{"fid": "f10", "value_ok": true, "type_ok": true, "cycle_ok": true, "scope_ok": true, "comment": ""}
+{"fid": "f11", "value_ok": true, "type_ok": true, "cycle_ok": true, "scope_ok": true, "comment": ""}
+{"fid": "f12", "value_ok": true, "type_ok": true, "cycle_ok": true, "scope_ok": true, "comment": ""}
+{"fid": "f13", "value_ok": true, "type_ok": true, "cycle_ok": null, "scope_ok": true, "comment": ""}
+{"fid": "f14", "value_ok": true, "type_ok": true, "cycle_ok": true, "scope_ok": true, "comment": ""}
+{"fid": "f15", "value_ok": true, "type_ok": true, "cycle_ok": null, "scope_ok": true, "comment": ""}
+{"fid": "f16", "value_ok": true, "type_ok": true, "cycle_ok": true, "scope_ok": true, "comment": "Цикл опирается на заголовок о стипендии 2027 года."}
+{"fid": "f17", "value_ok": true, "type_ok": true, "cycle_ok": null, "scope_ok": true, "comment": ""}
+{"fid": "f18", "value_ok": true, "type_ok": true, "cycle_ok": true, "scope_ok": true, "comment": "Цикл выведен правилом по дате; «Fall 2027» на странице — название раунда подачи, а не набора."}
+{"fid": "f19", "value_ok": true, "type_ok": true, "cycle_ok": true, "scope_ok": true, "comment": ""}
+{"fid": "f20", "value_ok": true, "type_ok": true, "cycle_ok": true, "scope_ok": true, "comment": "Цикл опирается на заголовок о стипендии 2027 года."}
+{"fid": "f21", "value_ok": true, "type_ok": true, "cycle_ok": null, "scope_ok": null, "comment": ""}
+{"fid": "f22", "value_ok": true, "type_ok": true, "cycle_ok": null, "scope_ok": null, "comment": ""}
+{"fid": "f23", "value_ok": true, "type_ok": true, "cycle_ok": null, "scope_ok": null, "comment": ""}
+{"fid": "f24", "value_ok": true, "type_ok": true, "cycle_ok": null, "scope_ok": null, "comment": ""}
+{"fid": "f25", "value_ok": true, "type_ok": true, "cycle_ok": null, "scope_ok": null, "comment": ""}
+{"fid": "f26", "value_ok": true, "type_ok": true, "cycle_ok": null, "scope_ok": null, "comment": "Суммы нет; покрытие обучения и проживания на странице прямо названо."}
+{"fid": "f27", "value_ok": false, "type_ok": true, "cycle_ok": null, "scope_ok": null, "comment": "Сумма 33 600 EUR верна, но страница говорит лишь «Full scholarships» и не упоминает покрытие обучения и проживания, поэтому full_coverage: true не подтверждён."}
+{"fid": "f28", "value_ok": true, "type_ok": true, "cycle_ok": null, "scope_ok": null, "comment": ""}
+{"fid": "f29", "value_ok": true, "type_ok": true, "cycle_ok": null, "scope_ok": null, "comment": "Скидка на обучение для категории Home; для Overseas 5 000 GBP."}
+{"fid": "f30", "value_ok": true, "type_ok": true, "cycle_ok": null, "scope_ok": null, "comment": "Взята нижняя граница диапазона 3 000–22 000 EUR в год."}

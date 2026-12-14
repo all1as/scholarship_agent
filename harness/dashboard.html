@@ -1,0 +1,61 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тетрадь · Наблюдаемость</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ed;color:#153832;font:15px/1.5 system-ui}main,header>div{max-width:1220px;margin:auto;padding:24px}header{background:#123d38;color:#fcfcf6}h1{font:normal clamp(30px,5vw,54px) Georgia;margin:12px 0}header small{letter-spacing:3px;color:#ace4c5}h2{font-size:20px;margin-top:30px}select,input,button{padding:10px 12px;border:1px solid #becbc4;background:white;border-radius:6px;color:inherit;font:inherit}label{display:grid;gap:4px}nav{display:flex;flex-wrap:wrap;gap:14px;align-items:end}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:18px}article,.panel{background:white;border:1px solid #dbe1da;border-radius:10px;padding:16px;overflow:auto}article b{display:block;font:normal 27px Georgia;margin:7px 0}small{color:#48685e}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:9px;text-align:left;border-bottom:1px solid #e3ebe5}th{font-size:13px;color:#547065}code{font-size:13px;user-select:all}button{cursor:pointer}.bad{color:#a03920}meter{width:100%;accent-color:#287c64}#search{width:min(100%,390px)}#list{max-height:470px}#list th{position:sticky;top:0;background:white}p{max-width:95ch}footer{margin:24px 0}
+</style>
+<header><div><small>SCHOLARSHIP AGENT　 /　 КТ4　 /　 EVAL</small><h1>Путь запроса</h1><div id="subtitle"></div></div></header>
+<main><nav><label>Нагрузка<select id="suite"><option value="B">B · Диалог</option><option>A2</option><option>A1</option><option>A3</option><option>A4</option></select></label>
+<label>Система<select id="system"><option>notebook</option><option>b1</option></select></label>
+<label>Повтор<select id="rep"><option value="0">Все</option></select></label>
+<label>Выборка A2<select id="split"><option value="">Все снимки</option><option>visible</option><option>heldout</option></select></label></nav>
+<section id="cards"></section>
+<p id="note"></p>
+<h2>Сравнение по повторам</h2><div class="panel" id="compare"></div>
+<h2>Память диалога</h2><div id="memory" class="panel"></div>
+<h2>Журнал запросов</h2><nav><input id="search" placeholder="Найти по trace_id или ID задания"><label><select id="issues"><option value="">Все исходы</option><option value="1">Только отклонения</option></select></label><span id="count"></span></nav>
+<div class="panel" id="list"></div>
+<h2>Разбор трейсов · повтор 1</h2><div class="panel"><select id="example"></select><pre id="details" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:480px"></pre></div><footer>Выделите ID трейса и выполните из корня проекта <code id="cmd"></code>. Время указано в миллисекундах. Сетевые расходы, работа людей и серверов в локальную стоимость API не входят.</footer>
+<script>
+const {rows,meta,examples}=/*DATA*/;
+const el=id=>document.getElementById(id), sum=(a,k)=>a.reduce((s,x)=>s+Number(x[k]||0),0);
+const llmName=(meta.extraction&&meta.extraction.model)||'GPT-5.4 mini';
+if(meta.systems.includes('mini')){
+ el('system').add(new Option('LLM: '+llmName,'mini'));
+ el('system').value='mini';
+ el('suite').value='A2';
+}
+const pct=(n,d)=>d?(100*n/d).toFixed(1)+'% · '+n+'/'+d:'—';
+const fraction=(a,k)=>{let b=a.filter(r=>r[k]!=null);return pct(sum(b,k),b.length)};
+function q(a,k,p){let b=a.map(r=>r[k]).filter(x=>x!=null).sort((a,b)=>a-b);return b.length?+b[Math.ceil(p*b.length)-1].toFixed(3):'—'}
+const latency=(a,k)=>q(a,k,.5)+' / '+q(a,k,.95);
+const escapeText=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function table(head,body){return '<table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+el('subtitle').textContent='Eval v1 · '+rows.length+' запросов · '+meta.repeats+' повтора · '+(meta.full?'SHA-256 отложенной части проверен':'Доступная часть · A2 оценено 70 из 100 · B 81 из 120 · A4 29 из 38');
+if(meta.mode==='combined')el('subtitle').textContent+=' · '+llmName+' · $'+meta.api_usd.toFixed(3)+' всего';
+if(meta.mode==='public-visible')el('subtitle').textContent+=' · '+llmName+' · отложенная часть исключена';
+el('cmd').textContent='python -m harness.kt4 show TRACE_ID'+(meta.mode==='combined'?' --out runs/kt4/full/mini/report':meta.mode==='public-visible'?' --out '+meta.source+'  (полный отчёт — только локально)':meta.full?' --full':'');
+for(let i=1;i<=meta.repeats;i++)el('rep').add(new Option(i,i));
+examples.forEach((g,i)=>el('example').add(new Option(g.at(-1).system+' · '+g.at(-1).input.id+' · '+g.at(-1).trace_id,i)));
+function draw(){
+ el('details').textContent=JSON.stringify(examples[el('example').value]||{},null,2);
+ const [s,m,t,z]=['suite','system','rep','split'].map(id=>el(id).value);
+ el('split').disabled=s!=='A2';
+ const all=rows.filter(r=>r.suite===s&&(s!=='A2'||!z||r.split===z));
+ const a=all.filter(r=>r.system===m&&(!+t||r.repeat==t)),n=a.length;
+ const cards=[['Запросы',n,'один ход = один трейс'],['TTFT · P50 / P95',latency(a,'ttft'),'до готовности ответа'],['E2E · P50 / P95',latency(a,'ms'),'полный корневой спан'],['API / запрос','$'+(sum(a,'cost_usd')/n).toFixed(5),'всего $'+sum(a,'cost_usd').toFixed(4)],['Отказы',pct(a.filter(r=>r.status==='refused').length,n),'вне контракта'],['На проверку',fraction(a,'escalation'),'нет ответа или сбой'],['Ошибки инструментов',pct(sum(a,'errors'),sum(a,'calls')),'по числу вызовов'],['Шаги · среднее / P95',(sum(a,'steps')/n).toFixed(2)+' / '+q(a,'steps',.95),'максимум '+q(a,'steps',1)]];
+ el('cards').innerHTML=cards.map(([h,v,d])=>'<article>'+h+'<b>'+v+'</b><small>'+d+'</small></article>').join('');
+ el('note').textContent={B:'Ответ выдаётся целиком. TTFT измерен локально до готовности текста. Тип реакции проверяется по последнему ходу, содержание требует отдельного ревью.',A1:'Проверка читаемости основных снимков. Не измеряет живой поиск и покрытие M1.',A2:'M4 и M5 считаются только по доступным меткам. Неразмеченные запросы учитываются в задержках.',A3:'Для mini и notebook работает одинаковая локальная политика по готовым парам источников. Показ обоих значений проверяется отдельно.',A4:'Ошибка склейки M10 равна единице минус точность.'}[s];
+ const comp=[];
+ for(const model of meta.systems)for(let i=1;i<=meta.repeats;i++){
+ let g=all.filter(r=>r.system===model&&r.repeat===i);
+ comp.push([model,i,g.length,latency(g,'ms'),fraction(g,'m4'),fraction(g,'m5'),fraction(g,'match'),fraction(g,'both'),g.filter(x=>x.danger).length,'$'+sum(g,'cost_usd').toFixed(4)])}
+ el('compare').innerHTML=table(['Система','№','N','E2E P50 / P95','M4','M5','Тип / решение','Оба источника','Опасные M4','API'],comp);
+ const b=rows.filter(r=>r.suite==='B'&&r.system===m&&(!+t||r.repeat==t));
+ el('memory').innerHTML=table(['Прирост записей','Непустой поиск','Лишняя карточка','Вытеснение','P95 токенов'],[['+'+sum(b,'growth'),fraction(b,'hit'),fraction(b,'irrelevant'),fraction(b,'evicted'),q(b,'tokens',.95)]])+'<p>Рост суммируется по независимым историям. Лишняя карточка определяется только для запросов с эталонными ID. Метрики памяти относятся к B.</p>';
+ const issue=r=>r.status==='error'||r.escalation||r.match===false||r.m4===false||r.m5===false||r.errors;
+ const log=a.filter(r=>(r.trace_id+' '+r.id).includes(el('search').value.trim())&&(!el('issues').value||issue(r)));
+ el('count').textContent=log.length+' записей';
+ el('list').innerHTML=table(['Задание','Ход','№','Исход','E2E','Отклонение','trace_id'],log.map(r=>[escapeText(r.id),r.turn||'—',r.repeat,r.status,+r.ms.toFixed(3),issue(r)?'<span class="bad">'+escapeText(r.danger||'проверить')+'</span>':'—','<code>'+r.trace_id+'</code>']));
+}
+document.querySelectorAll('select,input').forEach(x=>x.oninput=draw);draw();
+</script></main></html>

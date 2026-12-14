@@ -17,16 +17,22 @@ from __future__ import annotations
 
 import json
 import re
+from functools import lru_cache
+
+import tiktoken
 
 BUDGET = {"system": 2500, "profile": 500, "l3": 3000, "cards": 6500, "history": 3000, "reserve": 500}
 TOTAL = 16000
 MAX_CARDS = 8
 
 
+@lru_cache(maxsize=1)
+def _encoding():
+    return tiktoken.get_encoding("o200k_base")
+
+
 def tokens(text: str) -> int:
-    """Оценка без токенизатора провайдера: ~4 символа на токен для смешанного RU/EN JSON.
-    Для отчёта о стоимости используются реальные usage от API; здесь — только для раскладки бюджета."""
-    return (len(text) + 3) // 4
+    return len(_encoding().encode_ordinary(text))
 
 
 def _dump(x) -> str:
@@ -98,7 +104,10 @@ def build_context(system_prompt: str, profile: dict, l3: dict, cards: list[tuple
     prefix = "Резюме ранее: " + summary + "\n" if summary else ""
     if tokens(prefix) > b["history"]:
         cut.append("история: резюме сокращено до бюджета")
-        prefix = prefix[:4 * b["history"]]
+        ids = _encoding().encode_ordinary(prefix)[:b["history"]]
+        prefix = _encoding().decode_bytes(ids).decode("utf-8", errors="ignore")
+        while tokens(prefix) > b["history"]:
+            prefix = prefix[:-1]
     for turn in reversed(history):
         t = f"{turn['role']}: {turn['text']}"
         if tokens(prefix + "\n".join([t, *hist])) > b["history"]:
@@ -108,7 +117,7 @@ def build_context(system_prompt: str, profile: dict, l3: dict, cards: list[tuple
     parts["history"] = prefix + "\n".join(hist)
 
     sizes = {k: tokens(v) for k, v in parts.items()}
-    total = sum(sizes.values())
+    total = tokens(_dump(parts))
     if total > TOTAL:
         raise ValueError(f"контекст {total} > {TOTAL}")
     return {"parts": parts, "tokens": sizes, "total": total, "cut": cut,

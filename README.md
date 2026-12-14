@@ -2,6 +2,89 @@
 
 Агент-«тетрадь» для поиска и отслеживания стипендий на магистратуру (STEM/IT, ЕС, UK, США, Канада). Подробности — в [design doc](docs/design_doc.md).
 
+## КТ4 • выбор модели и итоговый прогон
+
+Модель извлечения — `gpt-6.1-terra`: [ADR-004](adr/004-mini.md), сравнение моделей и правки промпта — [8.4](docs/design_doc.md#84-шаг-1-и-шаг-6-на-кт4-правка-промпта-и-выбор-модели), итог на полном наборе — [7.10](docs/design_doc.md#710-итоговый-прогон-извлечения-gpt-61-terra-14122026). На всём наборе: M4 91–92 %, 0 опасных ошибок, M5 88–89 %. На отложенной части M4 83–87 %.
+
+Команды платные, перед запуском нужен `OPENAI_API_KEY` в `.env`:
+
+```bash
+uv run python -m harness run --system llm --model gpt-6.1-terra --workers 6                       # видимая часть, ~$0,3
+EXTRACT_EM_RULE=0 uv run python -m harness run --system llm --model gpt-6.1-terra --workers 6     # без правила Erasmus Mundus
+uv run python -m harness run --system llm --model gpt-6.1-terra --workers 6 --full --repeats 3    # полный набор ×3, нужен HELDOUT_KEY, ~$1
+```
+
+Прогоны видимой части сохраняются в `runs/`, полного набора — в `runs/kt4/full/extract/`, эта папка вне Git.
+
+**Дашборд итоговой системы:** [`runs/kt4/public-terra/index.html`](runs/kt4/public-terra/index.html). Это `gpt-6.1-terra` рядом с B1 и notebook, только видимая часть eval v1, 3 повтора: трейсы, P50/P95, стоимость, метрики памяти, примеры. Собирается из локального полного отчёта командой `uv run python -m harness.public_report terra-final`. Числа по отложенной части есть только сводные, в design doc (7.10–7.11).
+
+## КТ4 • локальная демонстрация
+
+Итоговый прогон от 14 декабря описан в [разделе 7.9](docs/design_doc.md#79-полный-прогон-v1-после-проверки-sha-256). Для ревью доступны [агрегаты](runs/kt4/summary/aggregate.json) и [три примера mini на открытых страницах](runs/kt4/summary/visible-traces.json). Полный локальный дашборд находится в `runs/kt4/full/mini/report/index.html`. Закрытые результаты исключены из Git.
+
+### Полный эксперимент
+
+Требуются Python 3.12+, `uv sync --locked` и исходный HELDOUT_KEY в .env. Включать внешний экспорт OTLP для закрытой выборки нельзя. Сначала выполните офлайн-сравнение с тремя повторами.
+
+```bash
+uv run python -m harness.kt4 run --full --repeats 3
+```
+
+Следующие две команды платные. Потребуются OPENAI_API_KEY и EXTRACT_MODEL=gpt-5.4-mini-2026-03-17. Выполняйте их строго последовательно. Журнал usage.jsonl общий, одновременный запуск нескольких процессов недопустим. Лимит $7,50 учитывает локальные оценки расходов и резервы, баланс провайдера запросить нельзя. Завершённые задания пропускаются. Для нового эксперимента сохраните старый каталог full отдельно.
+
+```bash
+uv run python -m harness.mini
+uv run python -m harness.mini_chat
+```
+
+Сборка отчёта, повтор и просмотр по ID работают без платных вызовов. Для повторения необходимы локальные архивы исходного эксперимента и HELDOUT_KEY.
+
+```bash
+uv run python -m harness.mini_report
+uv run python -m harness.kt4 replay all --out runs/kt4/full/mini/report
+uv run python -m harness.kt4 show TRACE_ID --out runs/kt4/full/mini/report
+```
+
+Сводный scholarships.csv содержит все 100 стипендий и объединение дат трёх повторов. При расхождении статусов отображается «проверить». Детализация по раундам, условиям и цитатам находится в scholarships-1.csv, scholarships-2.csv и scholarships-3.csv. P3 проверяет только географические условия. Снимки относятся к 25 октября 2026 года, актуальность открытых конкурсов следует сверять с сайтами.
+
+### Открытая демонстрация без ключей
+
+Откройте [дашборд](runs/kt4/public/index.html) в браузере. В нём есть фильтры, сравнение повторов и раскрываемые примеры трейсов. Разбор провалов приведён в [разделе 9](docs/design_doc.md#9-наблюдаемость-и-эксплуатация), выбор инструмента в [ADR-003](adr/003-observability.md).
+
+```bash
+uv sync --locked
+uv run python -m unittest discover tests
+uv run python -m harness.kt4 show f10374922b9f8f4d9107be5ced396709
+uv run python -m harness.kt4 replay all
+uv run python -m harness.kt4 report
+uv run python -m harness.kt4 run --repeats 3 --out runs/kt4/local
+```
+
+Команды запускаются в корне. Для первого использования tiktoken потребуется загрузить словарь. По умолчанию run заменяет файлы в runs/kt4/public и создаёт новые trace_id. Для экспериментов указывайте отдельный --out и передавайте его также командам show, report и replay. В репозитории сохранены исходные трейсы сдачи.
+
+### Закрытая выборка
+
+Восстановите оригинальный HELDOUT_KEY в локальном .env. Новый ключ не расшифрует пакет. Модель и платные API не нужны. При отсутствии ключа --full завершится с ошибкой. Открытый режим не включает оценки скрытых меток.
+
+```bash
+uv run python -m harness.kt4 run --full
+uv run python -m harness.kt4 replay all --full
+```
+
+Результат сохраняется в runs/kt4/full. Закрытую выборку нельзя передавать внешнему коллектору. Сводку с разбивкой по выборкам содержит metrics.json. В B проверяйте содержательную корректность отдельно по критериям истории.
+
+## Извлечение с GPT-5.4 mini
+
+В локальном файле `.env` задайте OPENAI_API_KEY. Версию модели выбирает EXTRACT_MODEL, по умолчанию gpt-5.4-mini-2026-03-17. Явный аргумент --model имеет приоритет. Запуск ниже платный и обрабатывает одну стипендию, включая её подстраницы.
+
+```powershell
+.\.venv\Scripts\python.exe -m harness run --system llm --limit 1
+```
+
+В каталоге прогона появится scholarships.csv. В нём по строке на срок подачи, при отсутствии даты остаётся строка с unknown. Метка past, today, future или unknown вычисляется относительно локальной даты запуска as_of. Для месяца без дня внутри текущего месяца и даты без года статус unknown. Статус future сам по себе не подтверждает, что приём уже открыт. Дата заморозки eval остаётся прежней.
+
+Колонки P1, P2 и P3 отражают только географические условия из цитат. P3 означает гражданство Узбекистана и обучение в Москве. Резидентство, страна предыдущего диплома и страна подачи неизвестны. Значения eligible и ineligible описывают соответствие указанным условиям, conditional требует уточнения, unknown означает недостаток данных. Источники и цитаты включены в eligibility_sources, структурированные правила доступны в results.jsonl. Набор v1 не содержит эталона P3, дополнительные проверки находятся в tests/test_eligibility.py. Команда harness.kt4 run остаётся офлайн.
+
 ## Структура
 
 - `docs/design_doc.md` — design doc проекта.
@@ -42,7 +125,6 @@ Baseline и LLM сравниваются на одинаковых задача�
 ## Запуск
 
 ```bash
-uv venv .venv
-uv pip install --python .venv -r requirements.txt
+uv sync --locked
 cp .env.example .env  # и заполнить ключи
 ```

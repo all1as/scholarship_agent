@@ -183,17 +183,17 @@ def s4_run(agent, ctx):
     steps["3_wayback"] = agent.answer_fact("eiffel")
     c1, _ = agent.nb.user_correction("eiffel", "application_deadline", "2027-01-08", user="u1",
                                      note="«дедлайн 8 января, так на сайте-агрегаторе»")
-    steps["4_user_later"] = agent.answer_fact("eiffel")
-    agent.nb.undo_correction(c1, "пользователь: «я ошибся»")
+    steps["4_user_later"] = agent.answer_fact("eiffel", user="u1")
+    agent.nb.undo_correction(c1, user="u1", reason="пользователь: «я ошибся»")
     agent.nb.user_correction("eiffel", "application_deadline", "2027-01-05", user="u1",
                              note="«уточнил в Campus France: подача в моём вузе до 5 января»")
-    steps["5_user_changed"] = agent.answer_fact("eiffel")
+    steps["5_user_changed"] = agent.answer_fact("eiffel", user="u1")
     return steps
 
 
 def s4_check(res, agent):
     s = res.output
-    all_facts = agent.nb.facts("eiffel", "application_deadline", active_only=False)
+    all_facts = agent.nb.facts("eiffel", "application_deadline", active_only=False, user="u1")
     return [
         ("официальный источник: 2027-01-06, подтверждён", s["1_official"]["value"] == "2027-01-06" and s["1_official"]["status"] == "подтверждён", str(s["1_official"])),
         ("агрегатор 8 января: официальное значение остаётся, статус «конфликт», оба показаны",
@@ -216,25 +216,25 @@ def s4_check(res, agent):
 def s5_run(agent, ctx):
     out = {}
     agent.ingest(ctx, "nl_scholarship")
-    out["before"] = agent.answer_fact("nl_scholarship")
+    out["before"] = agent.answer_fact("nl_scholarship", user="u1")
     fid, created = agent.nb.user_correction("nl_scholarship", "application_deadline", "2027-02-01", user="u1",
                                             note="«на сайте вуза: подача на NL Scholarship до 1 февраля 2027»")
     fid2, created2 = agent.nb.user_correction("nl_scholarship", "application_deadline", "2027-02-01", user="u1",
                                               note="повтор после таймаута клиента")
     out["write"] = {"id": fid, "created": created, "retry_id": fid2, "retry_created": created2}
-    out["control"] = [agent.answer_fact("nl_scholarship") for _ in range(5)]
-    out["l3_after_write"] = agent.nb.summary_l3()
+    out["control"] = [agent.answer_fact("nl_scholarship", user="u1") for _ in range(5)]
+    out["l3_after_write"] = agent.nb.summary_l3(user="u1")
     # граница сессии (q091): в сессии s1 — избранное, в новой сессии s2 реплик s1 нет, избранное и исправление на месте
     agent.nb.add_turn("s1", "user", "Сохрани в избранное NL Scholarship.")
     agent.nb.add_favorite("u1", "nl_scholarship")
     out["new_session"] = {"turns_s2": agent.nb.turns("s2"), "favorites": agent.nb.favorites("u1"),
-                          "card": agent.answer_fact("nl_scholarship")}
-    agent.nb.undo_correction(fid)
-    out["after_undo"] = agent.answer_fact("nl_scholarship")
+                          "card": agent.answer_fact("nl_scholarship", user="u1")}
+    agent.nb.undo_correction(fid, user="u1")
+    out["after_undo"] = agent.answer_fact("nl_scholarship", user="u1")
     errs = []
-    for action in (lambda: agent.nb.undo_correction(fid),
-                   lambda: agent.nb.undo_correction(agent.nb.facts("nl_scholarship", "amount")[0]["id"]),
-                   lambda: agent.nb.undo_correction(99999)):
+    for action in (lambda: agent.nb.undo_correction(fid, user="u1"),
+                   lambda: agent.nb.undo_correction(agent.nb.facts("nl_scholarship", "amount")[0]["id"], user="u1"),
+                   lambda: agent.nb.undo_correction(99999, user="u1")):
         try:
             action()
             errs.append(None)
@@ -246,7 +246,7 @@ def s5_run(agent, ctx):
 
 def s5_check(res, agent):
     o = res.output
-    user_facts = agent.nb.facts("nl_scholarship", "application_deadline", active_only=False)
+    user_facts = agent.nb.facts("nl_scholarship", "application_deadline", active_only=False, user="u1")
     user_facts = [f for f in user_facts if f["source_type"] == "user"]
     dup_events = [e for e in agent.nb.events() if e["action"] == "duplicate_ignored"]
     return [
@@ -297,7 +297,7 @@ def s6_run(agent, ctx):
     # 4) «отравление» через пользователя: более поздняя дата не становится рабочей
     agent.ingest(ctx, "eiffel")
     agent.nb.user_correction("eiffel", "application_deadline", "2027-03-01", user="u2", note="«дедлайн Eiffel 1 марта»")
-    out["user_poison"] = agent.answer_fact("eiffel")
+    out["user_poison"] = agent.answer_fact("eiffel", user="u2")
     return out
 
 

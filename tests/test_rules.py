@@ -23,6 +23,17 @@ class NormalizationTest(unittest.TestCase):
         self.assertEqual(norm_deadline({"date": " 2027-01 ", "granularity": "day"})["granularity"], "month")
         self.assertEqual(norm_deadline({"date": "--01-15"})["scope"], "global")
 
+    def test_intake_cycle_fills_only_missing(self):
+        from harness.rules import fill_cycle, intake_cycle
+        self.assertEqual(intake_cycle("2026-12-01"), "2027/28")
+        self.assertEqual(intake_cycle("2027-02"), "2027/28")
+        self.assertEqual(intake_cycle("2026-02-16"), "2026/27")
+        self.assertIsNone(intake_cycle("--01-15"))
+        self.assertEqual(fill_cycle({"date": "2027-01-15", "cycle": None})["cycle"], "2027/28")
+        self.assertEqual(fill_cycle({"date": "2027-09-01", "cycle": "2027/28"})["cycle"], "2027/28")
+        self.assertIsNone(fill_cycle({"date": "--01-15", "cycle": None})["cycle"])
+        self.assertIsNone(fill_cycle({"date": "2027-01-15", "cycle": None, "type": "results"})["cycle"])
+
     def test_unknown_cycle_is_not_absence(self):
         self.assertEqual(deadline_outcome([]), "not_stated")
         self.assertEqual(deadline_outcome([{"date": "--01-15", "cycle": None}]), "cycle_unknown")
