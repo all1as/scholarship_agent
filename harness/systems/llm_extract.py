@@ -370,6 +370,8 @@ def extract_with_retries(ctx: Context, page: str, request) -> dict:
         ctx.log("tool_error", tool="extract_llm", arg=page, code=code)
         if code == "invalid_json" and attempts_json < 1:
             attempts_json += 1
+        elif code == "quota_exhausted":
+            raise SystemExit("провайдер: закончился баланс (quota_exhausted) — прогон остановлен, ретраи бесполезны")
         elif code in ("timeout", "rate_limit", "provider_error") and attempts_net < 2:
             attempts_net += 1
             time.sleep(min(2 ** attempts_net, max(0, ctx.meter.budget.max_seconds - ctx.meter.elapsed())))
@@ -378,7 +380,22 @@ def extract_with_retries(ctx: Context, page: str, request) -> dict:
         ctx.log("retry", tool="extract_llm", page=page, code=code)
 
 
+QUOTA_CODES = {"insufficient_quota", "credit_balance_exhausted", "billing_hard_limit_reached"}
+
+
+def quota_exhausted(e: Exception) -> bool:
+    """HTTP 429 бывает и временным лимитом частоты, и исчерпанным балансом. Второе не лечится ретраем:
+    провайдер присылает code=credit_balance_exhausted при type=insufficient_quota (14.12.2026)."""
+    body = getattr(e, "body", None)
+    fields = {getattr(e, "code", None), getattr(e, "type", None)}
+    if isinstance(body, dict):
+        fields |= {body.get("code"), body.get("type")}
+    return bool(fields & QUOTA_CODES)
+
+
 def _error_code(e: Exception) -> str:
+    if quota_exhausted(e):
+        return "quota_exhausted"
     name = type(e).__name__.lower()
     if "timeout" in name:
         return "timeout"

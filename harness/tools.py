@@ -57,9 +57,10 @@ CONTRACTS: dict[str, ToolSpec] = {
     "extract_llm": ToolSpec(
         "extract_llm", "extract_llm(page_text: str, url: str) -> dict (JSON по схеме)",
         "факты страницы по JSON-схеме, у каждого значения цитата",
-        ("invalid_json", "timeout", "rate_limit", "provider_error", "call_limit"),
+        ("invalid_json", "timeout", "rate_limit", "quota_exhausted", "provider_error", "call_limit"),
         timeout_s=60, max_calls=6,
-        retry="invalid_json — 1 повтор, затем страница в 'кандидаты' с флагом; rate_limit/timeout — 2 ретрая с backoff"),
+        retry="invalid_json — 1 повтор, затем страница в 'кандидаты' с флагом; rate_limit/timeout — 2 ретрая с backoff; "
+              "quota_exhausted (закончился баланс) — без ретраев, прогон останавливается"),
     "today": ToolSpec(
         "today", "today() -> str (YYYY-MM-DD)", "текущая дата (в eval — дата заморозки набора)",
         ("timeout", "call_limit"), timeout_s=1, max_calls=50, retry="не нужен"),

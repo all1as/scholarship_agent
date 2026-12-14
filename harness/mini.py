@@ -11,7 +11,7 @@ from .bench_system import RecordedTools
 from .core import Budget, BudgetExceeded, Context, Meter, Task
 from .frozen import dataset
 from .observability import Telemetry, digest, encode
-from .systems.llm_extract import CACHED_PRICES, DEFAULT_MODEL, LLMExtract, PRICES, _error_code
+from .systems.llm_extract import CACHED_PRICES, DEFAULT_MODEL, LLMExtract, PRICES, _error_code, quota_exhausted
 from .tools import ROOT, ToolError, Toolbox
 
 # Модель и каталог задаются окружением: EXTRACT_MODEL=gpt-6.1-terra KT4_RUN=terra. Имя системы в трейсах остаётся
@@ -93,7 +93,7 @@ class Gateway:
                 raise
             except Exception as exc:
                 status = getattr(exc, "status_code", None)
-                if status in (400, 401, 403, 404) or getattr(exc, "code", "") == "insufficient_quota":
+                if status in (400, 401, 403, 404) or quota_exhausted(exc):
                     self.ledger.stop = True
                     raise SystemExit(f"provider refused request: HTTP {status}") from None
                 code = "invalid_json" if isinstance(exc, (ValidationError, json.JSONDecodeError)) else _error_code(exc)
