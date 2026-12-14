@@ -218,7 +218,7 @@ def live():
     if os.getenv("KT4_SPLIT") == "visible":
         questions = [q for q in questions if q["split"] == "visible"]
     repeats = range(1, int(os.getenv("KT4_REPEATS", "3")) + 1)
-    with ThreadPoolExecutor(max_workers=5) as pool:
+    with ThreadPoolExecutor(max_workers=int(os.getenv("KT4_WORKERS", "5"))) as pool:
         for rep in repeats:
             names, book = source_book(rep, catalog)
             jobs = [pool.submit(task, rep, q, names, book) for q in questions]
