@@ -1,0 +1,30 @@
+{
+  "n": 30,
+  "supported": 29,
+  "M8c": 0.967,
+  "by_field": {
+    "value_ok": "29/30",
+    "type_ok": "30/30",
+    "cycle_ok": "13/13",
+    "scope_ok": "20/20"
+  },
+  "failures": [
+    {
+      "fid": "f27",
+      "value_ok": false,
+      "type_ok": true,
+      "cycle_ok": null,
+      "scope_ok": null,
+      "comment": "Сумма 33 600 EUR верна, но страница говорит лишь «Full scholarships» и не упоминает покрытие обучения и проживания, поэтому full_coverage: true не подтверждён.",
+      "fact": {
+        "scholarship_id": "em_intermaths",
+        "kind": "amount",
+        "date": null,
+        "value": 33600.0,
+        "scope": null,
+        "cycle": null,
+        "quote": "Type: Full scholarships;\nContribution: 33,600 EUR;"
+      }
+    }
+  ]
+}

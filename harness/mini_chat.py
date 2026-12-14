@@ -13,7 +13,7 @@ from .core import Budget, BudgetExceeded, Context, Meter
 from .eligibility import profiles
 from .frozen import dataset
 from .kt4 import size
-from .mini import DEST, REPEATS, Gateway, Ledger, load, save
+from .mini import DEST, MODEL, PRICES, REPEATS, Gateway, Ledger, load, save
 from .observability import Telemetry, digest, encode
 from .runner import visible_ids
 from .systems.llm_extract import DEFAULT_MODEL, LLMExtract, extract_with_retries
@@ -123,13 +123,13 @@ def story(ot, llm, ledger, rep, q, names, book, saved=None):
             gateway = Gateway(ot, llm.client, ledger, tape)
             ctx = Context(Toolbox(lambda: ctx), Meter(Budget()))
             with ot.step("request", dict(id=q["id"], turn=i), suite="B", system="mini", repeat=rep,
-                         model=DEFAULT_MODEL, prompt_version=VERSION) as root:
+                         model=MODEL, prompt_version=VERSION) as root:
                 start = time.perf_counter_ns()
                 before = size(dialog.nb)
                 with ot.step("chat", dict(question=q["id"], turn=i)) as span:
                     ctx.meter.step()
                     messages = dialog.messages(text, ot, i, profile)
-                    params = dict(model=DEFAULT_MODEL, seed=7, reasoning_effort="low", messages=messages,
+                    params = dict(model=MODEL, seed=7, reasoning_effort="low", messages=messages,
                                   timeout=60, response_format=Answer)
                     try:
                         out = extract_with_retries(ctx, q["id"], lambda: gateway(ctx, "answer", q["id"], VERSION, params))
@@ -163,12 +163,12 @@ def source_book(rep, catalog):
 def live():
     import os
     _, questions, _, _, catalog = dataset(True)
-    if os.getenv("OPENAI_BASE_URL") or os.getenv("EXTRACT_MODEL") != DEFAULT_MODEL:
-        raise SystemExit("Expected OpenAI mini directly")
-    llm = LLMExtract()
+    if os.getenv("OPENAI_BASE_URL") or MODEL not in PRICES:
+        raise SystemExit("Expected an OpenAI model with a known price")
+    llm = LLMExtract(model=MODEL)
     ledger = Ledger(DEST / "usage.jsonl")
     config = DEST / "chat.json"
-    cfg = encode(dict(model=DEFAULT_MODEL, system=PROMPT, version=VERSION, schema=Answer.model_json_schema()))
+    cfg = encode(dict(model=MODEL, system=PROMPT, version=VERSION, schema=Answer.model_json_schema()))
     if config.exists() and config.read_text(encoding="utf8") != cfg:
         raise SystemExit("chat config changed")
     config.write_text(cfg, encoding="utf8")

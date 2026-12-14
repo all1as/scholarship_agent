@@ -11,17 +11,21 @@ from .bench_system import RecordedTools
 from .core import Budget, BudgetExceeded, Context, Meter, Task
 from .frozen import dataset
 from .observability import Telemetry, digest, encode
-from .systems.llm_extract import DEFAULT_MODEL, LLMExtract, PRICES, PROMPT_SHA, _error_code
+from .systems.llm_extract import CACHED_PRICES, DEFAULT_MODEL, LLMExtract, PRICES, _error_code
 from .tools import ROOT, ToolError, Toolbox
 
-DEST = ROOT / "runs/kt4/full/mini"
+# Модель и каталог задаются окружением: EXTRACT_MODEL=gpt-6.1-terra KT4_RUN=terra. Имя системы в трейсах остаётся
+# "mini" (LLM-вариант рядом с b1 и notebook), фактическая модель записана в атрибуте model каждого спана.
+MODEL = os.getenv("EXTRACT_MODEL") or DEFAULT_MODEL
+DEST = ROOT / "runs/kt4/full" / os.getenv("KT4_RUN", "mini")
 LIMIT = 7.50
 REPEATS = range(1, 4)
-PRICE = PRICES[DEFAULT_MODEL]
+PRICE = PRICES[MODEL]
+CACHED = CACHED_PRICES.get(MODEL, PRICE[0])
 
 
-def cost(inp, out):
-    return (inp * PRICE[0] + out * PRICE[1]) / 1e6
+def cost(inp, out, cached=0):
+    return ((inp - cached) * PRICE[0] + cached * CACHED + out * PRICE[1]) / 1e6
 
 
 class Ledger:
@@ -72,12 +76,12 @@ class Gateway:
         reserve = cost(input_bytes + len(encode(schema.model_json_schema()).encode()) + 2048, limit)
         self.ledger.reserve(reserve)
         usd = 0
-        with self.ot.step("tool." + kind, inputs, model=DEFAULT_MODEL, prompt_version=version) as span:
+        with self.ot.step("tool." + kind, inputs, model=MODEL, prompt_version=version) as span:
             try:
                 raw = self.client.chat.completions.with_raw_response.parse(**params)
                 usage = raw.http_response.json()["usage"]
                 i, o = usage["prompt_tokens"], usage["completion_tokens"]
-                usd = cost(i, o)
+                usd = cost(i, o, (usage.get("prompt_tokens_details") or {}).get("cached_tokens") or 0)
                 ctx.meter.charge(i, o, usd)
                 span.set_attributes(dict(tokens_in=i, tokens_out=o, cost_usd=usd))
                 result = raw.parse().choices[0].message.parsed
@@ -117,7 +121,7 @@ def extraction(ot, llm, ledger, sid, name, repeat, saved=None):
     ctx = Context(RecordedTools(source, ot, blobs, tape), Meter(Budget()))
     ctx.generate = Gateway(ot, llm.client, ledger, tape)
     with ot.step("request", dict(id=sid, turn=0, name=name), system="mini", suite="A2", repeat=repeat,
-                 model=DEFAULT_MODEL, prompt_version=PROMPT_SHA) as root:
+                 model=MODEL, prompt_version=llm.prompt_sha) as root:
         try:
             with ot.step("extract.validate", sid) as stage:
                 status, out = llm.run(Task(sid, "extract", dict(scholarship_id=sid, name=name)), ctx)
@@ -135,9 +139,9 @@ def extraction(ot, llm, ledger, sid, name, repeat, saved=None):
 
 def live():
     labels, _, _, _, catalog = dataset(True)
-    if os.getenv("OPENAI_BASE_URL") or os.getenv("EXTRACT_MODEL") != DEFAULT_MODEL:
-        raise SystemExit("Expected OpenAI mini directly")
-    llm = LLMExtract()
+    if os.getenv("OPENAI_BASE_URL") or MODEL not in PRICES:
+        raise SystemExit("Expected an OpenAI model with a known price")
+    llm = LLMExtract(model=MODEL)
     DEST.mkdir(parents=True, exist_ok=True)
     config = DEST / "extract.json"
     if config.exists() and config.read_text(encoding="utf8") != encode(llm.config()):
