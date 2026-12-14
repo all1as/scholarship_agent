@@ -2,6 +2,20 @@
 
 Агент-«тетрадь» для поиска и отслеживания стипендий на магистратуру (STEM/IT, ЕС, UK, США, Канада). Подробности — в [design doc](docs/design_doc.md).
 
+## КТ4 • выбор модели и итоговый прогон
+
+Модель извлечения — `gpt-6.1-terra`: [ADR-004](adr/004-mini.md), сравнение моделей и правки промпта — [8.4](docs/design_doc.md#84-шаг-1-и-шаг-6-на-кт4-правка-промпта-и-выбор-модели), итог на полном наборе — [7.10](docs/design_doc.md#710-итоговый-прогон-извлечения-gpt-61-terra-14122026). На всём наборе: M4 91–92 %, 0 опасных ошибок, M5 88–89 %. На отложенной части M4 83–87 %.
+
+Команды платные, перед запуском нужен `OPENAI_API_KEY` в `.env`:
+
+```bash
+uv run python -m harness run --system llm --model gpt-6.1-terra --workers 6                       # видимая часть, ~$0,3
+EXTRACT_EM_RULE=0 uv run python -m harness run --system llm --model gpt-6.1-terra --workers 6     # без правила Erasmus Mundus
+uv run python -m harness run --system llm --model gpt-6.1-terra --workers 6 --full --repeats 3    # полный набор ×3, нужен HELDOUT_KEY, ~$1
+```
+
+Прогоны видимой части сохраняются в `runs/`, полного набора — в `runs/kt4/full/extract/`, эта папка вне Git.
+
 ## КТ4 • локальная демонстрация
 
 Итоговый прогон от 14 декабря описан в [разделе 7.9](docs/design_doc.md#79-полный-прогон-v1-после-проверки-sha-256). Для ревью доступны [агрегаты](runs/kt4/summary/aggregate.json) и [три примера mini на открытых страницах](runs/kt4/summary/visible-traces.json). Полный локальный дашборд находится в `runs/kt4/full/mini/report/index.html`. Закрытые результаты исключены из Git.
