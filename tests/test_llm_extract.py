@@ -16,9 +16,9 @@ from harness.systems.llm_extract import LLMExtract
 class FakeClient:
     def __init__(self, labels, broken_first=False, hallucinate=False):
         self.labels, self.broken_first, self.hallucinate, self.calls = labels, broken_first, hallucinate, 0
-        self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.create))
+        self.chat = SimpleNamespace(completions=SimpleNamespace(with_raw_response=self))
 
-    def create(self, model, messages, **kw):
+    def parse(self, model, messages, response_format, **kw):
         self.calls += 1
         url_line = messages[1]["content"].split("\n")[0]
         label = next(l for l in self.labels.values() if any(
@@ -34,11 +34,15 @@ class FakeClient:
         a = label["amount"]
         amount = ({k: a[k] for k in ("value", "currency", "period", "full_coverage", "quote")}
                   if a and a["page"] == page else None)
-        content = json.dumps({"dates": dates, "amount": amount})
+        content = json.dumps({"dates": dates, "amount": amount, "eligibility_rules": []})
         if self.broken_first and self.calls == 1:
             content = content[:20]
-        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=content))],
-                               usage=SimpleNamespace(prompt_tokens=2600, completion_tokens=600))
+        def parse_body():
+            message = SimpleNamespace(parsed=response_format.model_validate_json(content))
+            return SimpleNamespace(choices=[SimpleNamespace(message=message)])
+
+        usage = {"prompt_tokens": 2600, "completion_tokens": 600}
+        return SimpleNamespace(parse=parse_body, http_response=SimpleNamespace(json=lambda: {"usage": usage}))
 
     _manifest = None
 
@@ -72,6 +76,7 @@ class LLMExtractPipeline(unittest.TestCase):
     def test_invalid_json_retried_once(self):
         results, m = self.run_with(broken_first=True)
         first = results[0]
+        self.assertEqual(first.usage["tokens_in"], 2600 * (len(first.output["pages_read"]) + 1))
         self.assertTrue(any(e.get("code") == "invalid_json" for e in first.trace))
         self.assertEqual(m["M4"], 1.0)
 

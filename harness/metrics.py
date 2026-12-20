@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import math
 
+from statsmodels.stats.proportion import proportion_confint
+
 from .core import BUDGET, ERROR, PARTIAL, REFUSED
 from .rules import (AMOUNT_OUTCOMES, DEADLINE_OUTCOMES, TARGET_CYCLE, amount_outcome, cycle_status,
                     deadline_outcome, norm_amount, norm_deadline, resolve_date)
@@ -99,14 +101,11 @@ def m6_m8(pred: dict, page_cache: dict[str, str]) -> dict:
     return {"facts": len(facts), "with_provenance": with_prov, "ungrounded": ungrounded}
 
 
-def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+def wilson(k: int, n: int) -> tuple[float, float]:
     if n == 0:
         return 0.0, 0.0
-    p = k / n
-    d = 1 + z * z / n
-    c = (p + z * z / (2 * n)) / d
-    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
-    return round(c - h, 3), round(c + h, 3)
+    low, high = proportion_confint(k, n, alpha=0.05, method="wilson")
+    return round(float(low), 3), round(float(high), 3)
 
 
 def _share(xs: list[bool]) -> str | None:

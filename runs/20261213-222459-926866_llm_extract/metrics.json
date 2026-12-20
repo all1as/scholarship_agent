@@ -1,0 +1,38 @@
+{
+  "n": 70,
+  "M4": 0.857,
+  "M4_ci95": [
+    0.757,
+    0.921
+  ],
+  "M4_status_acc": 0.971,
+  "M4_set_acc": 0.857,
+  "M4_with_dates": "28/38",
+  "M4_no_dates": "32/32",
+  "M4_by_outcome": {
+    "published": "17/22",
+    "only_past_cycle": "7/7",
+    "cycle_unknown": "4/9",
+    "not_stated": "32/32"
+  },
+  "M5_by_outcome": {
+    "stated": "20/33",
+    "full_coverage_only": "2/3",
+    "not_stated": "32/34"
+  },
+  "M4_dangerous": 0,
+  "M4_dangerous_per_100": 0.0,
+  "M4_dangerous_by_type": {},
+  "M5": 0.771,
+  "M5_ci95": [
+    0.66,
+    0.854
+  ],
+  "M5_on_stated": 0.611,
+  "M6": 1.0,
+  "M8a": 0.0,
+  "facts": 104,
+  "status_counts": {
+    "ok": 70
+  }
+}

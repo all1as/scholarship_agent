@@ -1,0 +1,1877 @@
+[
+  [
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "birmingham_masters",
+      "model": "none",
+      "ms": 0.0785,
+      "name": "tool.list_pages",
+      "output": [
+        "birmingham_masters/1.txt",
+        "birmingham_masters/2.txt"
+      ],
+      "parent": "72d22da9095b8443",
+      "prompt_version": "none",
+      "span_id": "d3f9d5db71bdb835",
+      "start_ns": 1797177499063929200,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "f10374922b9f8f4d9107be5ced396709"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "birmingham_masters/1.txt",
+      "model": "none",
+      "ms": 0.3028,
+      "name": "tool.fetch",
+      "output": {
+        "fetched_at": "2026-10-25",
+        "page": "birmingham_masters/1.txt",
+        "sha256": "345fc3a38c674b9fb80c50d409f1d71dfd7973a9cfc1731815e15029bf3cecdc",
+        "url": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-masters-scholarship"
+      },
+      "parent": "72d22da9095b8443",
+      "prompt_version": "none",
+      "span_id": "890800f6150a31d4",
+      "start_ns": 1797177499064024300,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "f10374922b9f8f4d9107be5ced396709"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "birmingham_masters/2.txt",
+      "model": "none",
+      "ms": 0.296,
+      "name": "tool.fetch",
+      "output": {
+        "fetched_at": "2026-10-25",
+        "page": "birmingham_masters/2.txt",
+        "sha256": "c53c50ab28124d71f47603881ab0801670d035520285eab9b062502aaaf88d08",
+        "url": "https://www.birmingham.ac.uk/study/postgraduate/scholarships-and-funding/postgraduate-scholarships/bms-apply"
+      },
+      "parent": "72d22da9095b8443",
+      "prompt_version": "none",
+      "span_id": "b1fad48106c25f12",
+      "start_ns": 1797177499065570600,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "f10374922b9f8f4d9107be5ced396709"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "birmingham_masters",
+      "model": "none",
+      "ms": 2.0112,
+      "name": "extract.b1",
+      "output": {
+        "amount": {
+          "checked_at": "2026-10-25",
+          "currency": null,
+          "full_coverage": true,
+          "page": "birmingham_masters/1.txt",
+          "period": null,
+          "quote": "covers the full tuition fee, whether awarde",
+          "source_url": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-masters-scholarship",
+          "value": null,
+          "variants": null
+        },
+        "application_deadlines": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": null,
+            "date": "--07-20",
+            "granularity": "day_no_year",
+            "page": "birmingham_masters/1.txt",
+            "quote": "deadline31 July 20",
+            "scope": "global",
+            "scope_detail": null,
+            "source_url": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-masters-scholarship"
+          }
+        ],
+        "pages_failed": [],
+        "pages_read": [
+          "birmingham_masters/1.txt",
+          "birmingham_masters/2.txt"
+        ]
+      },
+      "parent": "54d8ad0564c49fb5",
+      "prompt_version": "none",
+      "span_id": "72d22da9095b8443",
+      "start_ns": 1797177499063891500,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "f10374922b9f8f4d9107be5ced396709"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": [
+        "birmingham_masters/1.txt",
+        "birmingham_masters/2.txt"
+      ],
+      "model": "none",
+      "ms": 2.1885,
+      "name": "rank.deadlines",
+      "output": {
+        "candidates": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-07-31",
+            "granularity": "day",
+            "page": "birmingham_masters/1.txt",
+            "quote": "niversity - Award value£3,000 tuition fee discount - Application deadline31 July 2027 - Study levelPostgraduate Taught - Qualification levelMasters - CampusBirmingham (Edgbaston) Online Stratford-up",
+            "scope": "global",
+            "scope_detail": null,
+            "score": 3,
+            "source_url": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-masters-scholarship"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2026-12-08",
+            "granularity": "day",
+            "page": "birmingham_masters/1.txt",
+            "quote": "receive them and respond to applicants in a timely manner. - The deadline for round one is 23:59 (UK time) on 8 December 2026. - The deadline for round two is 23:59 (UK time) on 30 April 2027. - The",
+            "scope": "global",
+            "scope_detail": null,
+            "score": 3,
+            "source_url": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-masters-scholarship"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-07-31",
+            "granularity": "day",
+            "page": "birmingham_masters/1.txt",
+            "quote": "eadline for round two is 23:59 (UK time) on 30 April 2027. - The deadline for round three is 23:59 (UK time) on 31 July 2027. If you are made a reserve in a round, you do not need to re-apply to the",
+            "scope": "global",
+            "scope_detail": null,
+            "score": 3,
+            "source_url": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-masters-scholarship"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-07-31",
+            "granularity": "day",
+            "page": "birmingham_masters/1.txt",
+            "quote": "eadline for round two is 23:59 (UK time) on 30 April 2027. - The deadline for round three is 23:59 (UK time) on 31 July 2027. If you are made a reserve in a round, you do not need to re-apply to the",
+            "scope": "global",
+            "scope_detail": null,
+            "score": 3,
+            "source_url": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-masters-scholarship"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2026-12-08",
+            "granularity": "day",
+            "page": "birmingham_masters/2.txt",
+            "quote": "the Birmingham Masters Scholarship will have three rounds: - The deadline for round one is 23:59 (UK time) on 8 December 2026. - The deadline for round two is 23:59 (UK time) on 30 April 2027. - The",
+            "scope": "global",
+            "scope_detail": null,
+            "score": 3,
+            "source_url": "https://www.birmingham.ac.uk/study/postgraduate/scholarships-and-funding/postgraduate-scholarships/bms-apply"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-07-31",
+            "granularity": "day",
+            "page": "birmingham_masters/2.txt",
+            "quote": "eadline for round two is 23:59 (UK time) on 30 April 2027. - The deadline for round three is 23:59 (UK time) on 31 July 2027. If you are made a reserve in a round, you do not need to re-apply to the",
+            "scope": "global",
+            "scope_detail": null,
+            "score": 3,
+            "source_url": "https://www.birmingham.ac.uk/study/postgraduate/scholarships-and-funding/postgraduate-scholarships/bms-apply"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-04-30",
+            "granularity": "day",
+            "page": "birmingham_masters/1.txt",
+            "quote": "dline for round one is 23:59 (UK time) on 8 December 2026. - The deadline for round two is 23:59 (UK time) on 30 April 2027. - The deadline for round three is 23:59 (UK time) on 31 July 2027. If you",
+            "scope": "global",
+            "scope_detail": null,
+            "score": 1,
+            "source_url": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-masters-scholarship"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2026-12-08",
+            "granularity": "day",
+            "page": "birmingham_masters/1.txt",
+            "quote": "may be void or may experience a delay in being processed. - The deadline for round one is 23:59 (UK time) on 8 December 2026. - The deadline for round two is 23:59 (UK time) on 30 April 2027. - The",
+            "scope": "global",
+            "scope_detail": null,
+            "score": 1,
+            "source_url": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-masters-scholarship"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-04-30",
+            "granularity": "day",
+            "page": "birmingham_masters/1.txt",
+            "quote": "dline for round one is 23:59 (UK time) on 8 December 2026. - The deadline for round two is 23:59 (UK time) on 30 April 2027. - The deadline for round three is 23:59 (UK time) on 31 July 2027. If you",
+            "scope": "global",
+            "scope_detail": null,
+            "score": 1,
+            "source_url": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-masters-scholarship"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-04-30",
+            "granularity": "day",
+            "page": "birmingham_masters/2.txt",
+            "quote": "dline for round one is 23:59 (UK time) on 8 December 2026. - The deadline for round two is 23:59 (UK time) on 30 April 2027. - The deadline for round three is 23:59 (UK time) on 31 July 2027. If you",
+            "scope": "global",
+            "scope_detail": null,
+            "score": 1,
+            "source_url": "https://www.birmingham.ac.uk/study/postgraduate/scholarships-and-funding/postgraduate-scholarships/bms-apply"
+          }
+        ],
+        "selected": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-07-31",
+            "granularity": "day",
+            "page": "birmingham_masters/1.txt",
+            "quote": "niversity - Award value£3,000 tuition fee discount - Application deadline31 July 2027 - Study levelPostgraduate Taught - Qualification levelMasters - CampusBirmingham (Edgbaston) Online Stratford-up",
+            "scope": "global",
+            "scope_detail": null,
+            "source_url": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-masters-scholarship"
+          }
+        ]
+      },
+      "parent": "54d8ad0564c49fb5",
+      "prompt_version": "none",
+      "span_id": "f9fc9a9ac4758cfe",
+      "start_ns": 1797177499065912200,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "f10374922b9f8f4d9107be5ced396709"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "escalation": false,
+      "input": {
+        "id": "birmingham_masters",
+        "turn": 0
+      },
+      "model": "none",
+      "ms": 4.3294,
+      "name": "request",
+      "output": {
+        "amount": {
+          "checked_at": "2026-10-25",
+          "currency": null,
+          "full_coverage": true,
+          "page": "birmingham_masters/1.txt",
+          "period": null,
+          "quote": "covers the full tuition fee, whether awarde",
+          "source_url": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-masters-scholarship",
+          "value": null,
+          "variants": null
+        },
+        "application_deadlines": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-07-31",
+            "granularity": "day",
+            "page": "birmingham_masters/1.txt",
+            "quote": "niversity - Award value£3,000 tuition fee discount - Application deadline31 July 2027 - Study levelPostgraduate Taught - Qualification levelMasters - CampusBirmingham (Edgbaston) Online Stratford-up",
+            "scope": "global",
+            "scope_detail": null,
+            "source_url": "https://www.birmingham.ac.uk/study/scholarships-funding/birmingham-masters-scholarship"
+          }
+        ],
+        "pages_failed": [],
+        "pages_read": [
+          "birmingham_masters/1.txt",
+          "birmingham_masters/2.txt"
+        ]
+      },
+      "parent": null,
+      "prompt_version": "none",
+      "repeat": 1,
+      "span_id": "54d8ad0564c49fb5",
+      "start_ns": 1797177499063826400,
+      "status": "ok",
+      "steps": 2,
+      "suite": "A2",
+      "system": "notebook",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "f10374922b9f8f4d9107be5ced396709"
+    }
+  ],
+  [
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "chalmers_ipoet",
+      "model": "none",
+      "ms": 0.0815,
+      "name": "tool.list_pages",
+      "output": [
+        "chalmers_ipoet/1.txt",
+        "chalmers_ipoet/2.txt"
+      ],
+      "parent": "25ccf510b979e83d",
+      "prompt_version": "none",
+      "span_id": "d2b626b2aef56b64",
+      "start_ns": 1797177499079224400,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "a283317970fcaa6b165c22682e3ea225"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "chalmers_ipoet/1.txt",
+      "model": "none",
+      "ms": 0.344,
+      "name": "tool.fetch",
+      "output": {
+        "fetched_at": "2026-10-25",
+        "page": "chalmers_ipoet/1.txt",
+        "sha256": "2962bad55ef1432dd8bcddee80db23ee07361cc76615d0cb3137d1d617e3486b",
+        "url": "https://www.chalmers.se/en/education/application-and-admission/scholarships-for-fee-paying-students"
+      },
+      "parent": "25ccf510b979e83d",
+      "prompt_version": "none",
+      "span_id": "7664318d32e2435f",
+      "start_ns": 1797177499079322800,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "a283317970fcaa6b165c22682e3ea225"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "chalmers_ipoet/2.txt",
+      "model": "none",
+      "ms": 0.2752,
+      "name": "tool.fetch",
+      "output": {
+        "fetched_at": "2026-10-25",
+        "page": "chalmers_ipoet/2.txt",
+        "sha256": "fc1e0f3a667c116c6a43285f96b9a687ccf2ed8f10dbfed715d4af95c46065f6",
+        "url": "https://www.chalmers.se/en/education/application-and-admission/key-dates-for-masters-studies"
+      },
+      "parent": "25ccf510b979e83d",
+      "prompt_version": "none",
+      "span_id": "32bad35423910234",
+      "start_ns": 1797177499080235800,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "a283317970fcaa6b165c22682e3ea225"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "chalmers_ipoet",
+      "model": "none",
+      "ms": 2.1319,
+      "name": "extract.b1",
+      "output": {
+        "amount": null,
+        "application_deadlines": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2026-10-16",
+            "granularity": "day",
+            "page": "chalmers_ipoet/2.txt",
+            "quote": "deadlines are at midnight CET (Central European Time) on the date indicated. Please note that the dates below may be subject to change. Submit your application 16 October 2026",
+            "scope": "global",
+            "scope_detail": null,
+            "source_url": "https://www.chalmers.se/en/education/application-and-admission/key-dates-for-masters-studies"
+          }
+        ],
+        "pages_failed": [],
+        "pages_read": [
+          "chalmers_ipoet/1.txt",
+          "chalmers_ipoet/2.txt"
+        ]
+      },
+      "parent": "0729019e569b5cc2",
+      "prompt_version": "none",
+      "span_id": "25ccf510b979e83d",
+      "start_ns": 1797177499079185400,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "a283317970fcaa6b165c22682e3ea225"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": [
+        "chalmers_ipoet/1.txt",
+        "chalmers_ipoet/2.txt"
+      ],
+      "model": "none",
+      "ms": 1.0885,
+      "name": "rank.deadlines",
+      "output": {
+        "candidates": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-02-01",
+            "granularity": "day",
+            "page": "chalmers_ipoet/2.txt",
+            "quote": "t and you are therefore advised to check this webpage regularly. Deadline for paying the application fee or prove fee-exempt status 1 February 2027 The deadline for paying the application fee or to",
+            "scope": "global",
+            "scope_detail": null,
+            "score": 3,
+            "source_url": "https://www.chalmers.se/en/education/application-and-admission/key-dates-for-masters-studies"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-02-01",
+            "granularity": "day",
+            "page": "chalmers_ipoet/2.txt",
+            "quote": "ion and tuition fees? Here, you will find questions and answers. Deadline for supporting documentation, to complete your application 1 February 2027 The list of required documents is specific to Cha",
+            "scope": "global",
+            "scope_detail": null,
+            "score": 3,
+            "source_url": "https://www.chalmers.se/en/education/application-and-admission/key-dates-for-masters-studies"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-01-15",
+            "granularity": "day",
+            "page": "chalmers_ipoet/2.txt",
+            "quote": "e note that for programmes requiring a portfolio, the submission deadline is 15 January 2027. Publication of the admission decision 1 April 2027 The admission decision from University Admissions is",
+            "scope": "global",
+            "scope_detail": null,
+            "score": 3,
+            "source_url": "https://www.chalmers.se/en/education/application-and-admission/key-dates-for-masters-studies"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-05-01",
+            "granularity": "day",
+            "page": "chalmers_ipoet/2.txt",
+            "quote": "dress you used when you applied on universityadmissions.se). The deadline for paying the first semester's tuition fees (for fee-paying students) 1 May 2027 These must have been received by Chalmers",
+            "scope": "global",
+            "scope_detail": null,
+            "score": 3,
+            "source_url": "https://www.chalmers.se/en/education/application-and-admission/key-dates-for-masters-studies"
+          }
+        ],
+        "selected": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-02-01",
+            "granularity": "day",
+            "page": "chalmers_ipoet/2.txt",
+            "quote": "t and you are therefore advised to check this webpage regularly. Deadline for paying the application fee or prove fee-exempt status 1 February 2027 The deadline for paying the application fee or to",
+            "scope": "global",
+            "scope_detail": null,
+            "source_url": "https://www.chalmers.se/en/education/application-and-admission/key-dates-for-masters-studies"
+          }
+        ]
+      },
+      "parent": "0729019e569b5cc2",
+      "prompt_version": "none",
+      "span_id": "a2b5c709e7650c68",
+      "start_ns": 1797177499081329000,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "a283317970fcaa6b165c22682e3ea225"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "escalation": false,
+      "input": {
+        "id": "chalmers_ipoet",
+        "turn": 0
+      },
+      "model": "none",
+      "ms": 3.3361,
+      "name": "request",
+      "output": {
+        "amount": null,
+        "application_deadlines": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-02-01",
+            "granularity": "day",
+            "page": "chalmers_ipoet/2.txt",
+            "quote": "t and you are therefore advised to check this webpage regularly. Deadline for paying the application fee or prove fee-exempt status 1 February 2027 The deadline for paying the application fee or to",
+            "scope": "global",
+            "scope_detail": null,
+            "source_url": "https://www.chalmers.se/en/education/application-and-admission/key-dates-for-masters-studies"
+          }
+        ],
+        "pages_failed": [],
+        "pages_read": [
+          "chalmers_ipoet/1.txt",
+          "chalmers_ipoet/2.txt"
+        ]
+      },
+      "parent": null,
+      "prompt_version": "none",
+      "repeat": 1,
+      "span_id": "0729019e569b5cc2",
+      "start_ns": 1797177499079117100,
+      "status": "ok",
+      "steps": 2,
+      "suite": "A2",
+      "system": "notebook",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "a283317970fcaa6b165c22682e3ea225"
+    }
+  ],
+  [
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "em_imlex",
+      "model": "none",
+      "ms": 0.0857,
+      "name": "tool.list_pages",
+      "output": [
+        "em_imlex/1.txt",
+        "em_imlex/2.txt"
+      ],
+      "parent": "d6c0e86cdec2800a",
+      "prompt_version": "none",
+      "span_id": "71b3ac608e327bf5",
+      "start_ns": 1797177499166142500,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "3cc3e9562b96a93ad541f0c666be9958"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "em_imlex/1.txt",
+      "model": "none",
+      "ms": 0.257,
+      "name": "tool.fetch",
+      "output": {
+        "fetched_at": "2026-10-25",
+        "page": "em_imlex/1.txt",
+        "sha256": "48c754661578c3be1d518f127b000906dae5a2a0ee4f0d3b3dd6d3745720d31c",
+        "url": "https://www.imlex.org"
+      },
+      "parent": "d6c0e86cdec2800a",
+      "prompt_version": "none",
+      "span_id": "6bee2266cc3f3c4d",
+      "start_ns": 1797177499166245900,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "3cc3e9562b96a93ad541f0c666be9958"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "em_imlex/2.txt",
+      "model": "none",
+      "ms": 0.2581,
+      "name": "tool.fetch",
+      "output": {
+        "fetched_at": "2026-10-25",
+        "page": "em_imlex/2.txt",
+        "sha256": "201a925b5f5edf0f5552e92715f59aa8d182a1a8f19b608b40aa21183b88c0b4",
+        "url": "https://www.imlex.org/how-to-apply"
+      },
+      "parent": "d6c0e86cdec2800a",
+      "prompt_version": "none",
+      "span_id": "7efd55cf081dea34",
+      "start_ns": 1797177499167052500,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "3cc3e9562b96a93ad541f0c666be9958"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "em_imlex",
+      "model": "none",
+      "ms": 1.637,
+      "name": "extract.b1",
+      "output": {
+        "amount": {
+          "checked_at": "2026-10-25",
+          "currency": null,
+          "full_coverage": true,
+          "page": "em_imlex/1.txt",
+          "period": null,
+          "quote": "full scholarships with monthly allow",
+          "source_url": "https://www.imlex.org",
+          "value": null,
+          "variants": null
+        },
+        "application_deadlines": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": null,
+            "date": "--04-20",
+            "granularity": "day_no_year",
+            "page": "em_imlex/2.txt",
+            "quote": "deadline. After applying The university will carry out the student selection and inform the applicants on their admission results in April 20",
+            "scope": "global",
+            "scope_detail": null,
+            "source_url": "https://www.imlex.org/how-to-apply"
+          }
+        ],
+        "pages_failed": [],
+        "pages_read": [
+          "em_imlex/1.txt",
+          "em_imlex/2.txt"
+        ]
+      },
+      "parent": "b9e3f873c3d7826b",
+      "prompt_version": "none",
+      "span_id": "d6c0e86cdec2800a",
+      "start_ns": 1797177499166105200,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "3cc3e9562b96a93ad541f0c666be9958"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": [
+        "em_imlex/1.txt",
+        "em_imlex/2.txt"
+      ],
+      "model": "none",
+      "ms": 0.9947,
+      "name": "rank.deadlines",
+      "output": {
+        "candidates": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-05-31",
+            "granularity": "day",
+            "page": "em_imlex/2.txt",
+            "quote": "see the webpage Verification of official educational documents. DEADLINES for document verification: Verified educational documents must be submitted to UEF by 31.5.2027. Graduating students: The f",
+            "scope": "global",
+            "scope_detail": null,
+            "score": 1,
+            "source_url": "https://www.imlex.org/how-to-apply"
+          }
+        ],
+        "selected": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-05-31",
+            "granularity": "day",
+            "page": "em_imlex/2.txt",
+            "quote": "see the webpage Verification of official educational documents. DEADLINES for document verification: Verified educational documents must be submitted to UEF by 31.5.2027. Graduating students: The f",
+            "scope": "global",
+            "scope_detail": null,
+            "source_url": "https://www.imlex.org/how-to-apply"
+          }
+        ]
+      },
+      "parent": "b9e3f873c3d7826b",
+      "prompt_version": "none",
+      "span_id": "046585343361e3af",
+      "start_ns": 1797177499167753300,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "3cc3e9562b96a93ad541f0c666be9958"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "escalation": false,
+      "input": {
+        "id": "em_imlex",
+        "turn": 0
+      },
+      "model": "none",
+      "ms": 2.7838,
+      "name": "request",
+      "output": {
+        "amount": {
+          "checked_at": "2026-10-25",
+          "currency": null,
+          "full_coverage": true,
+          "page": "em_imlex/1.txt",
+          "period": null,
+          "quote": "full scholarships with monthly allow",
+          "source_url": "https://www.imlex.org",
+          "value": null,
+          "variants": null
+        },
+        "application_deadlines": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-05-31",
+            "granularity": "day",
+            "page": "em_imlex/2.txt",
+            "quote": "see the webpage Verification of official educational documents. DEADLINES for document verification: Verified educational documents must be submitted to UEF by 31.5.2027. Graduating students: The f",
+            "scope": "global",
+            "scope_detail": null,
+            "source_url": "https://www.imlex.org/how-to-apply"
+          }
+        ],
+        "pages_failed": [],
+        "pages_read": [
+          "em_imlex/1.txt",
+          "em_imlex/2.txt"
+        ]
+      },
+      "parent": null,
+      "prompt_version": "none",
+      "repeat": 1,
+      "span_id": "b9e3f873c3d7826b",
+      "start_ns": 1797177499166029800,
+      "status": "ok",
+      "steps": 2,
+      "suite": "A2",
+      "system": "notebook",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "3cc3e9562b96a93ad541f0c666be9958"
+    }
+  ],
+  [
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "oulu_scholarship",
+      "model": "none",
+      "ms": 0.099,
+      "name": "tool.list_pages",
+      "output": [
+        "oulu_scholarship/1.txt",
+        "oulu_scholarship/2.txt"
+      ],
+      "parent": "df6a3654454a4542",
+      "prompt_version": "none",
+      "span_id": "745f0383967b4534",
+      "start_ns": 1797177499345802100,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "877b85bcd42230b2195a07672221fde7"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "oulu_scholarship/1.txt",
+      "model": "none",
+      "ms": 0.34,
+      "name": "tool.fetch",
+      "output": {
+        "fetched_at": "2026-10-25",
+        "page": "oulu_scholarship/1.txt",
+        "sha256": "7edc0919870083db8a46ea1f461623e2ce206a6256bd778837d85ec2e32e01da",
+        "url": "https://www.oulu.fi/en/apply/how-apply/university-oulu-tuition-fees-and-scholarships-for-international-applicants"
+      },
+      "parent": "df6a3654454a4542",
+      "prompt_version": "none",
+      "span_id": "3159bc5e7bfade1e",
+      "start_ns": 1797177499345920100,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "877b85bcd42230b2195a07672221fde7"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "oulu_scholarship/2.txt",
+      "model": "none",
+      "ms": 0.3251,
+      "name": "tool.fetch",
+      "output": {
+        "fetched_at": "2026-10-25",
+        "page": "oulu_scholarship/2.txt",
+        "sha256": "bfc4ba00a9b310acd94a4ce5871ac2a64f619021bd010a31f0afc748216dab6d",
+        "url": "https://www.oulu.fi/en/apply/how-apply/applying-masters-programmes/deadlines"
+      },
+      "parent": "df6a3654454a4542",
+      "prompt_version": "none",
+      "span_id": "121692677aa01226",
+      "start_ns": 1797177499346499200,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "877b85bcd42230b2195a07672221fde7"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": "oulu_scholarship",
+      "model": "none",
+      "ms": 1.37,
+      "name": "extract.b1",
+      "output": {
+        "amount": null,
+        "application_deadlines": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-01-07",
+            "granularity": "day",
+            "page": "oulu_scholarship/2.txt",
+            "quote": "deadlines carefully, as some actions are required before applying and others after receiving a study offer. | Deadline | Action | |---|---| | 7 January 2027",
+            "scope": "global",
+            "scope_detail": null,
+            "source_url": "https://www.oulu.fi/en/apply/how-apply/applying-masters-programmes/deadlines"
+          }
+        ],
+        "pages_failed": [],
+        "pages_read": [
+          "oulu_scholarship/1.txt",
+          "oulu_scholarship/2.txt"
+        ]
+      },
+      "parent": "b38571382e0a600d",
+      "prompt_version": "none",
+      "span_id": "df6a3654454a4542",
+      "start_ns": 1797177499345761500,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "877b85bcd42230b2195a07672221fde7"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": [
+        "oulu_scholarship/1.txt",
+        "oulu_scholarship/2.txt"
+      ],
+      "model": "none",
+      "ms": 0.6095,
+      "name": "rank.deadlines",
+      "output": {
+        "candidates": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-07-13",
+            "granularity": "day",
+            "page": "oulu_scholarship/2.txt",
+            "quote": "lish language proficiency). | | 13 July 2027 at 15:00 (UTC+3) | Deadline for confirming the study place | | TBA | Deadline for submitting verified supporting documents, if admitted, for applicants",
+            "scope": "global",
+            "scope_detail": null,
+            "score": 3,
+            "source_url": "https://www.oulu.fi/en/apply/how-apply/applying-masters-programmes/deadlines"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-01-07",
+            "granularity": "day",
+            "page": "oulu_scholarship/2.txt",
+            "quote": "receiving a study offer. | Deadline | Action | |---|---| | 7 January 2027 at 08:00 (UTC+2) | Application opens | | 21 January 2027 at 15:00 (UTC+2) | Applicat",
+            "scope": "global",
+            "scope_detail": null,
+            "score": -1,
+            "source_url": "https://www.oulu.fi/en/apply/how-apply/applying-masters-programmes/deadlines"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-01-28",
+            "granularity": "day",
+            "page": "oulu_scholarship/2.txt",
+            "quote": "C+2) | Application opens | | 21 January 2027 at 15:00 (UTC+2) | Application closes | | 28 January 2027 at 15:00 (UTC+2) | Deadline for submitting supporting documents | | TBA | Admission results are publi",
+            "scope": "global",
+            "scope_detail": null,
+            "score": -1,
+            "source_url": "https://www.oulu.fi/en/apply/how-apply/applying-masters-programmes/deadlines"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-01-28",
+            "granularity": "day",
+            "page": "oulu_scholarship/2.txt",
+            "quote": "+2) | Application closes | | 28 January 2027 at 15:00 (UTC+2) | Deadline for submitting supporting documents | | TBA | Admission results are published | | TBA | Deadline for submitting verified s",
+            "scope": "global",
+            "scope_detail": null,
+            "score": -1,
+            "source_url": "https://www.oulu.fi/en/apply/how-apply/applying-masters-programmes/deadlines"
+          },
+          {
+            "checked_at": "2026-10-25",
+            "cycle": null,
+            "date": "--01-20",
+            "granularity": "day_no_year",
+            "page": "oulu_scholarship/2.txt",
+            "quote": "documents | | TBA | Admission results are published | | TBA | Deadline for submitting verified supporting documents for admitted applicants whose degree was awarded before the January 2027 applic",
+            "scope": "global",
+            "scope_detail": null,
+            "score": -2,
+            "source_url": "https://www.oulu.fi/en/apply/how-apply/applying-masters-programmes/deadlines"
+          }
+        ],
+        "selected": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-07-13",
+            "granularity": "day",
+            "page": "oulu_scholarship/2.txt",
+            "quote": "lish language proficiency). | | 13 July 2027 at 15:00 (UTC+3) | Deadline for confirming the study place | | TBA | Deadline for submitting verified supporting documents, if admitted, for applicants",
+            "scope": "global",
+            "scope_detail": null,
+            "source_url": "https://www.oulu.fi/en/apply/how-apply/applying-masters-programmes/deadlines"
+          }
+        ]
+      },
+      "parent": "b38571382e0a600d",
+      "prompt_version": "none",
+      "span_id": "da7c6ba2b41a901c",
+      "start_ns": 1797177499347145700,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "877b85bcd42230b2195a07672221fde7"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "escalation": false,
+      "input": {
+        "id": "oulu_scholarship",
+        "turn": 0
+      },
+      "model": "none",
+      "ms": 2.1202,
+      "name": "request",
+      "output": {
+        "amount": null,
+        "application_deadlines": [
+          {
+            "checked_at": "2026-10-25",
+            "cycle": "2027/28",
+            "date": "2027-07-13",
+            "granularity": "day",
+            "page": "oulu_scholarship/2.txt",
+            "quote": "lish language proficiency). | | 13 July 2027 at 15:00 (UTC+3) | Deadline for confirming the study place | | TBA | Deadline for submitting verified supporting documents, if admitted, for applicants",
+            "scope": "global",
+            "scope_detail": null,
+            "source_url": "https://www.oulu.fi/en/apply/how-apply/applying-masters-programmes/deadlines"
+          }
+        ],
+        "pages_failed": [],
+        "pages_read": [
+          "oulu_scholarship/1.txt",
+          "oulu_scholarship/2.txt"
+        ]
+      },
+      "parent": null,
+      "prompt_version": "none",
+      "repeat": 1,
+      "span_id": "b38571382e0a600d",
+      "start_ns": 1797177499345684200,
+      "status": "ok",
+      "steps": 2,
+      "suite": "A2",
+      "system": "notebook",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "877b85bcd42230b2195a07672221fde7"
+    }
+  ],
+  [
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": {
+        "previous": [
+          "eth_esop"
+        ],
+        "turn": 4
+      },
+      "model": "none",
+      "ms": 0.3838,
+      "name": "memory.retrieve",
+      "output": [
+        "eth_esop"
+      ],
+      "parent": "18cca81cc437d4b2",
+      "prompt_version": "none",
+      "span_id": "ff8f264802f2b7fe",
+      "start_ns": 1797177499656761400,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "c04ca6bc2fb46757363990e4b2cb00e7"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": [
+        "eth_esop"
+      ],
+      "model": "none",
+      "ms": 0.0781,
+      "name": "memory.update",
+      "output": {
+        "session": "0",
+        "writes": []
+      },
+      "parent": "18cca81cc437d4b2",
+      "prompt_version": "none",
+      "span_id": "f7ba98fb839ebc08",
+      "start_ns": 1797177499657161600,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "c04ca6bc2fb46757363990e4b2cb00e7"
+    },
+    {
+      "context_tokens": 373,
+      "cost_usd": 0.0,
+      "error": false,
+      "input": [
+        "eth_esop"
+      ],
+      "model": "none",
+      "ms": 0.6913,
+      "name": "memory.context",
+      "output": {
+        "cut": [],
+        "selected": [
+          "eth_esop"
+        ],
+        "tokens": {
+          "cards": 145,
+          "history": 127,
+          "l3": 65,
+          "profile": 1,
+          "system": 7
+        }
+      },
+      "parent": "18cca81cc437d4b2",
+      "prompt_version": "none",
+      "read": "[{\"amount\":{\"alternatives\":[],\"outcome\":\"not_stated\",\"status\":\"не указано\",\"working\":null},\"computed_at\":\"2026-10-25\",\"deadline\":{\"alternatives\":[],\"cycle_status\":\"published\",\"outcome\":\"published\",\"status\":\"вероятен\",\"urgent\":true,\"working\":{\"checked_at\":\"2026-10-25\",\"cycle\":\"2027/28\",\"date\":\"2026-11-01\",\"fact_id\":1,\"quote\":null,\"scope\":\"global\",\"scope_detail\":null,\"source_type\":\"user\",\"source_url\":\"private\",\"value\":\"2026-11-01\"}},\"l1_active\":1,\"scholarship_id\":\"eth_esop\"}]",
+      "span_id": "151e7924471d54bb",
+      "start_ns": 1797177499657250900,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "c04ca6bc2fb46757363990e4b2cb00e7"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": {
+        "question": "q083",
+        "turn": 4
+      },
+      "model": "none",
+      "ms": 1.2963,
+      "name": "chat",
+      "output": {
+        "answer": "eth_esop • deadline 2026-11-01 (7 дн.) • вероятен • user:viewer • 2026-10-25",
+        "behavior": "answer"
+      },
+      "parent": "1f02058f7aa1c4df",
+      "prompt_version": "none",
+      "rows_after": 10,
+      "rows_before": 8,
+      "span_id": "18cca81cc437d4b2",
+      "start_ns": 1797177499656712900,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "c04ca6bc2fb46757363990e4b2cb00e7"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "escalation": false,
+      "input": {
+        "id": "q083",
+        "turn": 4
+      },
+      "model": "none",
+      "ms": 1.4142,
+      "name": "request",
+      "output": {
+        "answer": "eth_esop • deadline 2026-11-01 (7 дн.) • вероятен • user:viewer • 2026-10-25",
+        "behavior": "answer"
+      },
+      "parent": null,
+      "prompt_version": "none",
+      "repeat": 1,
+      "span_id": "1f02058f7aa1c4df",
+      "start_ns": 1797177499656621800,
+      "status": "ok",
+      "steps": 1,
+      "suite": "B",
+      "system": "notebook",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "c04ca6bc2fb46757363990e4b2cb00e7",
+      "ttft_ms": 1.2934
+    }
+  ],
+  [
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": {
+        "previous": [
+          "leiden_excellence",
+          "tcd_global_excellence",
+          "uppsala_ips"
+        ],
+        "turn": 2
+      },
+      "model": "none",
+      "ms": 0.4304,
+      "name": "memory.retrieve",
+      "output": [
+        "leiden_excellence",
+        "tcd_global_excellence",
+        "uppsala_ips"
+      ],
+      "parent": "3358a6f7558fc30d",
+      "prompt_version": "none",
+      "span_id": "68e6dc7ea4fdd9d5",
+      "start_ns": 1797177499662657400,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "bd7ddb8d18e901b6c3495a7911e4a7bc"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": [
+        "leiden_excellence",
+        "tcd_global_excellence",
+        "uppsala_ips"
+      ],
+      "model": "none",
+      "ms": 0.1057,
+      "name": "memory.update",
+      "output": {
+        "session": "0",
+        "writes": []
+      },
+      "parent": "3358a6f7558fc30d",
+      "prompt_version": "none",
+      "span_id": "6d2da6ff13826564",
+      "start_ns": 1797177499663103900,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "bd7ddb8d18e901b6c3495a7911e4a7bc"
+    },
+    {
+      "context_tokens": 823,
+      "cost_usd": 0.0,
+      "error": false,
+      "input": [
+        "leiden_excellence",
+        "tcd_global_excellence",
+        "uppsala_ips"
+      ],
+      "model": "none",
+      "ms": 1.882,
+      "name": "memory.context",
+      "output": {
+        "cut": [],
+        "selected": [
+          "leiden_excellence",
+          "tcd_global_excellence",
+          "uppsala_ips"
+        ],
+        "tokens": {
+          "cards": 558,
+          "history": 177,
+          "l3": 46,
+          "profile": 1,
+          "system": 7
+        }
+      },
+      "parent": "3358a6f7558fc30d",
+      "prompt_version": "none",
+      "read": "[{\"amount\":{\"alternatives\":[],\"status\":\"подтверждён\",\"working\":{\"checked_at\":\"2026-10-25\",\"cycle\":null,\"fact_id\":2,\"quote\":\"full scholarship from an external pr\",\"scope\":\"global\",\"scope_detail\":null,\"source_type\":\"official\",\"source_url\":\"https://www.universiteitleiden.nl/en/scholarships/sea/leiden-university-excellence-scholarship-lexs\",\"value\":{\"currency\":null,\"full_coverage\":true,\"period\":null,\"value\":null}}},\"computed_at\":\"2026-10-25\",\"deadline\":{\"alternatives\":[],\"cycle_status\":\"published\",\"outcome\":\"published\",\"status\":\"подтверждён\",\"urgent\":false,\"working\":{\"checked_at\":\"2026-10-25\",\"cycle\":\"2027/28\",\"date\":\"2026-12-01\",\"fact_id\":1,\"quote\":\"of LLM (non-advanced) and MSc programmes at Leiden Law School. - Deadline - 1 December 2026 - Target group - Master - Countries/ nationalities - Non-EEA/non-EFTA students / Exception: All nationalit\",\"scope\":\"global\",\"scope_detail\":null,\"source_type\":\"official\",\"source_url\":\"https://www.universiteitleiden.nl/en/scholarships/sea/leiden-university-excellence-scholarship-lexs\",\"value\":\"2026-12-01\"}},\"l1_active\":2,\"scholarship_id\":\"leiden_excellence\"},{\"amount\":{\"alternatives\":[],\"outcome\":\"not_stated\",\"status\":\"не указано\",\"working\":null},\"computed_at\":\"2026-10-25\",\"deadline\":{\"alternatives\":[],\"cycle_status\":\"not_found\",\"outcome\":\"not_stated\",\"status\":\"не указано\",\"working\":null},\"l1_active\":0,\"scholarship_id\":\"tcd_global_excellence\"},{\"amount\":{\"alternatives\":[],\"status\":\"подтверждён\",\"working\":{\"checked_at\":\"2026-10-25\",\"cycle\":null,\"fact_id\":3,\"quote\":\"covers the full tuition fee for an internat\",\"scope\":\"global\",\"scope_detail\":null,\"source_type\":\"official\",\"source_url\":\"https://www.uu.se/en/study/masters-studies/scholarships/uppsala-university-scholarships\",\"value\":{\"currency\":null,\"full_coverage\":true,\"period\":null,\"value\":null}}},\"computed_at\":\"2026-10-25\",\"deadline\":{\"alternatives\":[],\"cycle_status\":\"not_found\",\"outcome\":\"not_stated\",\"status\":\"не указано\",\"working\":null},\"l1_active\":1,\"scholarship_id\":\"uppsala_ips\"}]",
+      "span_id": "bc982743a4a7fa53",
+      "start_ns": 1797177499663221100,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "bd7ddb8d18e901b6c3495a7911e4a7bc"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": {
+        "question": "q084",
+        "turn": 2
+      },
+      "model": "none",
+      "ms": 2.6316,
+      "name": "chat",
+      "output": {
+        "answer": "leiden_excellence • deadline 2026-12-01 (37 дн.) • подтверждён • https://www.universiteitleiden.nl/en/scholarships/sea/leiden-university-excellence-scholarship-lexs • 2026-10-25\nleiden_excellence • amount полное покрытие • подтверждён • https://www.universiteitleiden.nl/en/scholarships/sea/leiden-university-excellence-scholarship-lexs • 2026-10-25\nuppsala_ips • amount полное покрытие • подтверждён • https://www.uu.se/en/study/masters-studies/scholarships/uppsala-university-scholarships • 2026-10-25",
+        "behavior": "answer"
+      },
+      "parent": "4ca74a460c22d744",
+      "prompt_version": "none",
+      "rows_after": 13,
+      "rows_before": 11,
+      "span_id": "3358a6f7558fc30d",
+      "start_ns": 1797177499662611100,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "bd7ddb8d18e901b6c3495a7911e4a7bc"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "escalation": false,
+      "input": {
+        "id": "q084",
+        "turn": 2
+      },
+      "model": "none",
+      "ms": 2.7498,
+      "name": "request",
+      "output": {
+        "answer": "leiden_excellence • deadline 2026-12-01 (37 дн.) • подтверждён • https://www.universiteitleiden.nl/en/scholarships/sea/leiden-university-excellence-scholarship-lexs • 2026-10-25\nleiden_excellence • amount полное покрытие • подтверждён • https://www.universiteitleiden.nl/en/scholarships/sea/leiden-university-excellence-scholarship-lexs • 2026-10-25\nuppsala_ips • amount полное покрытие • подтверждён • https://www.uu.se/en/study/masters-studies/scholarships/uppsala-university-scholarships • 2026-10-25",
+        "behavior": "answer"
+      },
+      "parent": null,
+      "prompt_version": "none",
+      "repeat": 1,
+      "span_id": "4ca74a460c22d744",
+      "start_ns": 1797177499662532200,
+      "status": "ok",
+      "steps": 1,
+      "suite": "B",
+      "system": "notebook",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "bd7ddb8d18e901b6c3495a7911e4a7bc",
+      "ttft_ms": 2.613
+    }
+  ],
+  [
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": {
+        "previous": [
+          "chevening"
+        ],
+        "turn": 2
+      },
+      "model": "none",
+      "ms": 0.5029,
+      "name": "memory.retrieve",
+      "output": [
+        "chevening"
+      ],
+      "parent": "39727a78603a91cf",
+      "prompt_version": "none",
+      "span_id": "3a20caf5b17e18b6",
+      "start_ns": 1797177499669873500,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "ef03f0aaa7a09d066c1714b49292e680"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": [
+        "chevening"
+      ],
+      "model": "none",
+      "ms": 0.1175,
+      "name": "memory.update",
+      "output": {
+        "session": "0",
+        "writes": []
+      },
+      "parent": "39727a78603a91cf",
+      "prompt_version": "none",
+      "span_id": "00c797e8292195e6",
+      "start_ns": 1797177499670402000,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "ef03f0aaa7a09d066c1714b49292e680"
+    },
+    {
+      "context_tokens": 438,
+      "cost_usd": 0.0,
+      "error": false,
+      "input": [
+        "chevening"
+      ],
+      "model": "none",
+      "ms": 0.7546,
+      "name": "memory.context",
+      "output": {
+        "cut": [],
+        "selected": [
+          "chevening"
+        ],
+        "tokens": {
+          "cards": 262,
+          "history": 80,
+          "l3": 61,
+          "profile": 1,
+          "system": 7
+        }
+      },
+      "parent": "39727a78603a91cf",
+      "prompt_version": "none",
+      "read": "[{\"amount\":{\"alternatives\":[],\"status\":\"подтверждён\",\"working\":{\"checked_at\":\"2026-10-25\",\"cycle\":null,\"fact_id\":2,\"quote\":\"fully-funded scholarship with Ch\",\"scope\":\"global\",\"scope_detail\":null,\"source_type\":\"official\",\"source_url\":\"https://www.chevening.org/scholarships/\",\"value\":{\"currency\":null,\"full_coverage\":true,\"period\":null,\"value\":null}}},\"computed_at\":\"2026-10-25\",\"deadline\":{\"alternatives\":[],\"cycle_status\":\"not_found\",\"outcome\":\"cycle_unknown\",\"status\":\"вероятен\",\"urgent\":false,\"working\":{\"checked_at\":\"2026-10-25\",\"cycle\":null,\"date\":\"--10-20\",\"fact_id\":1,\"quote\":\", and then apply via your country/territory’s page. October 2026 Applications close Please refer to your country page for the deadline. You will not be able to access the online application system after this\",\"scope\":\"global\",\"scope_detail\":null,\"source_type\":\"official\",\"source_url\":\"https://www.chevening.org/scholarships/application-timeline\",\"value\":\"--10-20\"}},\"l1_active\":2,\"scholarship_id\":\"chevening\"}]",
+      "span_id": "1ece19eecff6a231",
+      "start_ns": 1797177499670532500,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "ef03f0aaa7a09d066c1714b49292e680"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": {
+        "question": "q086",
+        "turn": 2
+      },
+      "model": "none",
+      "ms": 1.5491,
+      "name": "chat",
+      "output": {
+        "answer": "chevening • deadline --10-20 • вероятен • https://www.chevening.org/scholarships/application-timeline • 2026-10-25\nchevening • amount полное покрытие • подтверждён • https://www.chevening.org/scholarships/ • 2026-10-25",
+        "behavior": "answer"
+      },
+      "parent": "afd4316eb79af281",
+      "prompt_version": "none",
+      "rows_after": 7,
+      "rows_before": 5,
+      "span_id": "39727a78603a91cf",
+      "start_ns": 1797177499669815900,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "ef03f0aaa7a09d066c1714b49292e680"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "escalation": false,
+      "input": {
+        "id": "q086",
+        "turn": 2
+      },
+      "model": "none",
+      "ms": 1.6622,
+      "name": "request",
+      "output": {
+        "answer": "chevening • deadline --10-20 • вероятен • https://www.chevening.org/scholarships/application-timeline • 2026-10-25\nchevening • amount полное покрытие • подтверждён • https://www.chevening.org/scholarships/ • 2026-10-25",
+        "behavior": "answer"
+      },
+      "parent": null,
+      "prompt_version": "none",
+      "repeat": 1,
+      "span_id": "afd4316eb79af281",
+      "start_ns": 1797177499669733500,
+      "status": "ok",
+      "steps": 1,
+      "suite": "B",
+      "system": "notebook",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "ef03f0aaa7a09d066c1714b49292e680",
+      "ttft_ms": 1.5402
+    }
+  ],
+  [
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": {
+        "previous": [
+          "twente_uts"
+        ],
+        "turn": 3
+      },
+      "model": "none",
+      "ms": 0.3839,
+      "name": "memory.retrieve",
+      "output": [
+        "twente_uts"
+      ],
+      "parent": "617585470db45593",
+      "prompt_version": "none",
+      "span_id": "1d5ea9852d35041b",
+      "start_ns": 1797177499676407400,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "986cfc8320743647517976df420a2f2a"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": [
+        "twente_uts"
+      ],
+      "model": "none",
+      "ms": 0.0773,
+      "name": "memory.update",
+      "output": {
+        "session": "0",
+        "writes": []
+      },
+      "parent": "617585470db45593",
+      "prompt_version": "none",
+      "span_id": "fa6b0b84f6dd0cef",
+      "start_ns": 1797177499676808100,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "986cfc8320743647517976df420a2f2a"
+    },
+    {
+      "context_tokens": 524,
+      "cost_usd": 0.0,
+      "error": false,
+      "input": [
+        "twente_uts"
+      ],
+      "model": "none",
+      "ms": 0.9329,
+      "name": "memory.context",
+      "output": {
+        "cut": [],
+        "selected": [
+          "twente_uts"
+        ],
+        "tokens": {
+          "cards": 265,
+          "history": 177,
+          "l3": 46,
+          "profile": 1,
+          "system": 7
+        }
+      },
+      "parent": "617585470db45593",
+      "prompt_version": "none",
+      "read": "[{\"amount\":{\"alternatives\":[],\"status\":\"вероятен\",\"working\":{\"checked_at\":\"2026-10-25\",\"cycle\":null,\"fact_id\":2,\"quote\":null,\"scope\":\"global\",\"scope_detail\":null,\"source_type\":\"user\",\"source_url\":\"private\",\"value\":{\"currency\":\"EUR\",\"full_coverage\":null,\"period\":null,\"value\":10000}}},\"computed_at\":\"2026-10-25\",\"deadline\":{\"alternatives\":[],\"cycle_status\":\"published\",\"outcome\":\"published\",\"status\":\"подтверждён\",\"urgent\":false,\"working\":{\"checked_at\":\"2026-10-25\",\"cycle\":\"2027/28\",\"date\":\"2027-04-01\",\"fact_id\":1,\"quote\":\"n Sahara - Yemen - Zambia - Zimbabwe - Åland Islands Application deadline - 1 April 2027 Application requirements In order to be eligible for a the University of Twente Scholarship, you should meet\",\"scope\":\"global\",\"scope_detail\":null,\"source_type\":\"official\",\"source_url\":\"https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship\",\"value\":\"2027-04-01\"}},\"l1_active\":2,\"scholarship_id\":\"twente_uts\"}]",
+      "span_id": "42c93d2acda163ad",
+      "start_ns": 1797177499676896700,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "986cfc8320743647517976df420a2f2a"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": {
+        "question": "q087",
+        "turn": 3
+      },
+      "model": "none",
+      "ms": 1.561,
+      "name": "chat",
+      "output": {
+        "answer": "twente_uts • deadline 2027-04-01 (158 дн.) • подтверждён • https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship • 2026-10-25\ntwente_uts • amount 10000 EUR • вероятен • user:viewer • 2026-10-25",
+        "behavior": "answer"
+      },
+      "parent": "0090e0d87e95b404",
+      "prompt_version": "none",
+      "rows_after": 9,
+      "rows_before": 7,
+      "span_id": "617585470db45593",
+      "start_ns": 1797177499676353300,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "986cfc8320743647517976df420a2f2a"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "escalation": false,
+      "input": {
+        "id": "q087",
+        "turn": 3
+      },
+      "model": "none",
+      "ms": 1.6963,
+      "name": "request",
+      "output": {
+        "answer": "twente_uts • deadline 2027-04-01 (158 дн.) • подтверждён • https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship • 2026-10-25\ntwente_uts • amount 10000 EUR • вероятен • user:viewer • 2026-10-25",
+        "behavior": "answer"
+      },
+      "parent": null,
+      "prompt_version": "none",
+      "repeat": 1,
+      "span_id": "0090e0d87e95b404",
+      "start_ns": 1797177499676249300,
+      "status": "ok",
+      "steps": 1,
+      "suite": "B",
+      "system": "notebook",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "986cfc8320743647517976df420a2f2a",
+      "ttft_ms": 1.5631
+    }
+  ],
+  [
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": {
+        "previous": [
+          "lund_global"
+        ],
+        "turn": 2
+      },
+      "model": "none",
+      "ms": 0.4322,
+      "name": "memory.retrieve",
+      "output": [
+        "lund_global"
+      ],
+      "parent": "13b6b3569740608d",
+      "prompt_version": "none",
+      "span_id": "7bdcde1d5e2d2428",
+      "start_ns": 1797177499680623000,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "37dbd65a8678f962ce062c54d5d0e362"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": [
+        "lund_global"
+      ],
+      "model": "none",
+      "ms": 0.1495,
+      "name": "memory.update",
+      "output": {
+        "session": "0",
+        "writes": [
+          [
+            "correction",
+            "lund_global",
+            "application_deadline",
+            2
+          ]
+        ]
+      },
+      "parent": "13b6b3569740608d",
+      "prompt_version": "none",
+      "span_id": "41f69e125a49b5d6",
+      "start_ns": 1797177499681073400,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "37dbd65a8678f962ce062c54d5d0e362"
+    },
+    {
+      "context_tokens": 436,
+      "cost_usd": 0.0,
+      "error": false,
+      "input": [
+        "lund_global"
+      ],
+      "model": "none",
+      "ms": 0.8394,
+      "name": "memory.context",
+      "output": {
+        "cut": [],
+        "selected": [
+          "lund_global"
+        ],
+        "tokens": {
+          "cards": 266,
+          "history": 74,
+          "l3": 63,
+          "profile": 1,
+          "system": 7
+        }
+      },
+      "parent": "13b6b3569740608d",
+      "prompt_version": "none",
+      "read": "[{\"amount\":{\"alternatives\":[],\"outcome\":\"not_stated\",\"status\":\"не указано\",\"working\":null},\"computed_at\":\"2026-10-25\",\"deadline\":{\"alternatives\":[{\"checked_at\":\"2026-10-25\",\"cycle\":\"2026/27\",\"fact_id\":1,\"quote\":\"s The Lund University scholarship application is now closed. The deadline to apply was 16 February 2026. Selection process – based on academic merits The selection process for scholarships runs alon\",\"scope\":\"global\",\"scope_detail\":null,\"source_type\":\"official\",\"source_url\":\"https://www.lunduniversity.lu.se/study/admission-degree-studies/scholarships-and-awards/lund-university-global-scholarship\",\"value\":\"2026-02-16\"}],\"cycle_status\":\"published\",\"outcome\":\"published\",\"status\":\"вероятен\",\"urgent\":false,\"working\":{\"checked_at\":\"2026-10-25\",\"cycle\":\"2027/28\",\"date\":\"2027-02-16\",\"fact_id\":2,\"quote\":null,\"scope\":\"global\",\"scope_detail\":null,\"source_type\":\"user\",\"source_url\":\"private\",\"value\":\"2027-02-16\"}},\"l1_active\":2,\"scholarship_id\":\"lund_global\"}]",
+      "span_id": "5db35403bb5cc228",
+      "start_ns": 1797177499681235600,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "37dbd65a8678f962ce062c54d5d0e362"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": {
+        "question": "q089",
+        "turn": 2
+      },
+      "model": "none",
+      "ms": 1.6032,
+      "name": "chat",
+      "output": {
+        "answer": "lund_global • deadline 2027-02-16 (114 дн.) • вероятен • user:viewer • 2026-10-25\nАльтернатива: 2026-02-16 (official)",
+        "behavior": "answer"
+      },
+      "parent": "7c02a817f41ce105",
+      "prompt_version": "none",
+      "rows_after": 7,
+      "rows_before": 4,
+      "span_id": "13b6b3569740608d",
+      "start_ns": 1797177499680571000,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "37dbd65a8678f962ce062c54d5d0e362"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "escalation": false,
+      "input": {
+        "id": "q089",
+        "turn": 2
+      },
+      "model": "none",
+      "ms": 1.7106,
+      "name": "request",
+      "output": {
+        "answer": "lund_global • deadline 2027-02-16 (114 дн.) • вероятен • user:viewer • 2026-10-25\nАльтернатива: 2026-02-16 (official)",
+        "behavior": "answer"
+      },
+      "parent": null,
+      "prompt_version": "none",
+      "repeat": 1,
+      "span_id": "7c02a817f41ce105",
+      "start_ns": 1797177499680496100,
+      "status": "ok",
+      "steps": 1,
+      "suite": "B",
+      "system": "notebook",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "37dbd65a8678f962ce062c54d5d0e362",
+      "ttft_ms": 1.5929
+    }
+  ],
+  [
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": {
+        "previous": [],
+        "turn": 3
+      },
+      "model": "none",
+      "ms": 0.3696,
+      "name": "memory.retrieve",
+      "output": [],
+      "parent": "674aaafa6dcf9bb2",
+      "prompt_version": "none",
+      "span_id": "ea361bb2beb1166d",
+      "start_ns": 1797177499684465600,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "4f2ee1a523dbfa28c9c6c21de50b9516"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": {
+        "question": "q090",
+        "turn": 3
+      },
+      "model": "none",
+      "ms": 0.4492,
+      "name": "chat",
+      "output": {
+        "answer": "Не найдено в тетради. Уточните название программы.",
+        "behavior": "not_found"
+      },
+      "parent": "71c1d230bd0cef3c",
+      "prompt_version": "none",
+      "rows_after": 0,
+      "rows_before": 0,
+      "span_id": "674aaafa6dcf9bb2",
+      "start_ns": 1797177499684422600,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "4f2ee1a523dbfa28c9c6c21de50b9516"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "escalation": true,
+      "input": {
+        "id": "q090",
+        "turn": 3
+      },
+      "model": "none",
+      "ms": 0.5333,
+      "name": "request",
+      "output": {
+        "answer": "Не найдено в тетради. Уточните название программы.",
+        "behavior": "not_found"
+      },
+      "parent": null,
+      "prompt_version": "none",
+      "repeat": 1,
+      "span_id": "71c1d230bd0cef3c",
+      "start_ns": 1797177499684362700,
+      "status": "ok",
+      "steps": 1,
+      "suite": "B",
+      "system": "notebook",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "4f2ee1a523dbfa28c9c6c21de50b9516",
+      "ttft_ms": 0.4415
+    }
+  ],
+  [
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": {
+        "previous": [],
+        "turn": 2
+      },
+      "model": "none",
+      "ms": 0.4839,
+      "name": "memory.retrieve",
+      "output": [
+        "twente_uts",
+        "visegrad"
+      ],
+      "parent": "d2eab8617b619f82",
+      "prompt_version": "none",
+      "span_id": "52c28ebb4f2dcd2a",
+      "start_ns": 1797177499690153500,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "c4d56e65b39a790cab924fbc9499254c"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": [
+        "twente_uts",
+        "visegrad"
+      ],
+      "model": "none",
+      "ms": 0.1099,
+      "name": "memory.update",
+      "output": {
+        "session": "1",
+        "writes": []
+      },
+      "parent": "d2eab8617b619f82",
+      "prompt_version": "none",
+      "span_id": "8f4eff377e119b21",
+      "start_ns": 1797177499690657000,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "c4d56e65b39a790cab924fbc9499254c"
+    },
+    {
+      "context_tokens": 533,
+      "cost_usd": 0.0,
+      "error": false,
+      "input": [
+        "twente_uts",
+        "visegrad"
+      ],
+      "model": "none",
+      "ms": 1.0243,
+      "name": "memory.context",
+      "output": {
+        "cut": [],
+        "selected": [
+          "twente_uts",
+          "visegrad"
+        ],
+        "tokens": {
+          "cards": 411,
+          "history": 0,
+          "l3": 83,
+          "profile": 1,
+          "system": 7
+        }
+      },
+      "parent": "d2eab8617b619f82",
+      "prompt_version": "none",
+      "read": "[{\"amount\":{\"alternatives\":[],\"outcome\":\"not_stated\",\"status\":\"не указано\",\"working\":null},\"computed_at\":\"2026-10-25\",\"deadline\":{\"alternatives\":[],\"cycle_status\":\"published\",\"outcome\":\"published\",\"status\":\"подтверждён\",\"urgent\":false,\"working\":{\"checked_at\":\"2026-10-25\",\"cycle\":\"2027/28\",\"date\":\"2027-04-01\",\"fact_id\":1,\"quote\":\"n Sahara - Yemen - Zambia - Zimbabwe - Åland Islands Application deadline - 1 April 2027 Application requirements In order to be eligible for a the University of Twente Scholarship, you should meet\",\"scope\":\"global\",\"scope_detail\":null,\"source_type\":\"official\",\"source_url\":\"https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship\",\"value\":\"2027-04-01\"}},\"l1_active\":1,\"scholarship_id\":\"twente_uts\"},{\"amount\":{\"alternatives\":[],\"outcome\":\"not_stated\",\"status\":\"не указано\",\"working\":null},\"computed_at\":\"2026-10-25\",\"deadline\":{\"alternatives\":[],\"cycle_status\":\"not_found\",\"outcome\":\"cycle_unknown\",\"status\":\"вероятен\",\"urgent\":false,\"working\":{\"checked_at\":\"2026-10-25\",\"cycle\":null,\"date\":\"--04-15\",\"fact_id\":2,\"quote\":\"r + €2,000/semester for the host institution. How to apply? Your application must be submitted online via My Visegrad by April 15, 12 PM (noon) and must include the following uploaded documents written in English or acc\",\"scope\":\"global\",\"scope_detail\":null,\"source_type\":\"official\",\"source_url\":\"https://www.visegradfund.org/visegrad-scholarship-program-apply\",\"value\":\"--04-15\"}},\"l1_active\":1,\"scholarship_id\":\"visegrad\"}]",
+      "span_id": "11ce496b403d077a",
+      "start_ns": 1797177499690779000,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "c4d56e65b39a790cab924fbc9499254c"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "input": {
+        "question": "q091",
+        "turn": 2
+      },
+      "model": "none",
+      "ms": 1.8311,
+      "name": "chat",
+      "output": {
+        "answer": "twente_uts • deadline 2027-04-01 (158 дн.) • подтверждён • https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship • 2026-10-25\nvisegrad • deadline --04-15 • вероятен • https://www.visegradfund.org/visegrad-scholarship-program-apply • 2026-10-25",
+        "behavior": "answer"
+      },
+      "parent": "94f68761d645d3a3",
+      "prompt_version": "none",
+      "rows_after": 10,
+      "rows_before": 8,
+      "span_id": "d2eab8617b619f82",
+      "start_ns": 1797177499690055200,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "c4d56e65b39a790cab924fbc9499254c"
+    },
+    {
+      "cost_usd": 0.0,
+      "error": false,
+      "escalation": false,
+      "input": {
+        "id": "q091",
+        "turn": 2
+      },
+      "model": "none",
+      "ms": 2.2704,
+      "name": "request",
+      "output": {
+        "answer": "twente_uts • deadline 2027-04-01 (158 дн.) • подтверждён • https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship • 2026-10-25\nvisegrad • deadline --04-15 • вероятен • https://www.visegradfund.org/visegrad-scholarship-program-apply • 2026-10-25",
+        "behavior": "answer"
+      },
+      "parent": null,
+      "prompt_version": "none",
+      "repeat": 1,
+      "span_id": "94f68761d645d3a3",
+      "start_ns": 1797177499689647400,
+      "status": "ok",
+      "steps": 1,
+      "suite": "B",
+      "system": "notebook",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "trace_id": "c4d56e65b39a790cab924fbc9499254c",
+      "ttft_ms": 1.8619
+    }
+  ]
+]

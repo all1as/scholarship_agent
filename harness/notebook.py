@@ -8,7 +8,7 @@
 - L2 `l2_cards`      — производное: карточка стипендии, всегда пересчитывается из активных фактов L1.
 - `sessions`         — эпизодическая память: реплики диалога и свёрнутое резюме старых реплик (в пределах сессии).
 - `user_lists`       — состояние пользователя, переживающее границу сессии: избранное.
-- `extract_cache`    — кэш извлечения: (sha256 страницы, хэш промпта) → JSON; страница не изменилась → модель не вызывается.
+- `extract_cache`    — кэш извлечения: (sha256 страницы, хэш входов и конфигурации) → JSON; страница не изменилась → модель не вызывается.
 Рабочее состояние задачи (шаги, бюджет, частичный результат) живёт в harness.core.Context и после задачи не хранится.
 """
 
@@ -51,12 +51,28 @@ class NotebookError(Exception):
         self.code = code
 
 
+def _fingerprint(sid, field, value_json, cycle, scope, scope_detail, source_type, source_url, quote):
+    key = [sid, field, value_json, cycle, scope, scope_detail, source_type, source_url, quote]
+    return hashlib.sha256(json.dumps(key).encode()).hexdigest()
+
+
 class Notebook:
     def __init__(self, path: str = ":memory:", clock: str = "2026-10-25"):
         self.db = sqlite3.connect(path)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA_SQL)
         self.clock = clock          # «сегодня»; в eval — дата заморозки, чтобы прогон был воспроизводим
+
+        if self.db.execute("PRAGMA user_version").fetchone()[0] == 0:
+            with self.db:
+                rows = self.db.execute("SELECT * FROM l1_facts").fetchall()
+                for r in rows:
+                    fp = _fingerprint(r["scholarship_id"], r["field"], r["value"], r["cycle"], r["scope"],
+                                      r["scope_detail"], r["source_type"], r["source_url"], r["quote"])
+                    self.db.execute("UPDATE l1_facts SET fingerprint=? WHERE id=?", (fp, r["id"]))
+                for sid, in self.db.execute("SELECT scholarship_id FROM l2_cards").fetchall():
+                    self.recompute(sid)
+                self.db.execute("PRAGMA user_version=1")
 
     # ---------- L0 ----------
     def put_page(self, page: str, url: str, text: str, fetched_at: str, source: str) -> tuple[str, bool]:
@@ -94,7 +110,7 @@ class Notebook:
                  scope_detail: str | None = None, note: str = "") -> tuple[int, bool]:
         """Идемпотентно: тот же факт из того же источника второй раз не пишется. Возвращает (id, создан ли)."""
         v = json.dumps(value, sort_keys=True, ensure_ascii=False)
-        fp = hashlib.sha256("|".join(map(str, (sid, field, v, cycle, scope, source_type, source_url, quote))).encode()).hexdigest()[:24]
+        fp = _fingerprint(sid, field, v, cycle, scope, scope_detail, source_type, source_url, quote)
         row = self.db.execute("SELECT id, status FROM l1_facts WHERE fingerprint=?", (fp,)).fetchone()
         if row:
             if row["status"] == "active":
@@ -122,9 +138,10 @@ class Notebook:
         self.db.execute("UPDATE l1_facts SET status=? WHERE id=?", (status, fact_id))
         self._event(fact_id, status, reason)
 
-    def facts(self, sid: str, field: str | None = None, active_only: bool = True) -> list[dict]:
+    def facts(self, sid: str, field: str | None = None, active_only: bool = True, *, user: str | None = None) -> list[dict]:
         q = "SELECT * FROM l1_facts WHERE scholarship_id=?" + (" AND status='active'" if active_only else "")
-        args: list = [sid]
+        q += " AND (source_type != 'user' OR source_url=?)"
+        args: list = [sid, f"user:{user}" if user else None]
         if field:
             q += " AND field=?"
             args.append(field)
@@ -144,22 +161,24 @@ class Notebook:
     # ---------- исправления пользователя (запись во «внешнее» состояние: повтор и отмена) ----------
     def user_correction(self, sid: str, field: str, value, *, user: str, cycle: str | None = None,
                         scope: str = "global", note: str = "") -> tuple[int, bool]:
+        if not isinstance(user, str) or not user.strip():
+            raise NotebookError("invalid_user")
         # пользователь говорит о текущем цикле, если не сказал иного — иначе исправление «проиграло» бы молча
         cycle = cycle or (TARGET_CYCLE if field == "application_deadline" else None)
         fid, created = self.add_fact(sid, field, value, source_type="user", quote=None, page=None,
                                      source_url=f"user:{user}", checked_at=self.clock, cycle=cycle, scope=scope,
                                      note=note or "исправление пользователя")
-        self.recompute(sid)
         return fid, created
 
-    def undo_correction(self, fact_id: int, reason: str = "отмена пользователем") -> None:
-        row = self.db.execute("SELECT scholarship_id, source_type FROM l1_facts WHERE id=?", (fact_id,)).fetchone()
+    def undo_correction(self, fact_id: int, *, user: str, reason: str = "отмена пользователем") -> None:
+        row = self.db.execute("SELECT source_url, source_type FROM l1_facts WHERE id=?", (fact_id,)).fetchone()
         if row is None:
             raise NotebookError("not_found", f"исправление {fact_id}")
         if row["source_type"] != "user":
             raise NotebookError("not_a_correction", f"факт {fact_id} не от пользователя")
+        if not user or row["source_url"] != f"user:{user}":
+            raise NotebookError("forbidden")
         self.set_status(fact_id, "retracted", reason)
-        self.recompute(row["scholarship_id"])
 
     # ---------- аудит L1 по L0 (чистка отравления) ----------
     def audit(self, norm) -> list[int]:
@@ -177,34 +196,47 @@ class Notebook:
         return bad
 
     # ---------- L2: карточка из L1 по политике противоречий (ADR-002) ----------
-    def recompute(self, sid: str) -> dict:
-        dls = self.facts(sid, "application_deadline")
-        amounts = self.facts(sid, "amount")
-        card = {"scholarship_id": sid, "deadline": _resolve_deadlines(dls, self.clock),
+    def _build_card(self, sid: str, user: str | None) -> dict:
+        facts = self.facts(sid, user=user)
+        dls = [f for f in facts if f["field"] == "application_deadline"]
+        amounts = [f for f in facts if f["field"] == "amount"]
+        return {"scholarship_id": sid, "deadline": _resolve_deadlines(dls, self.clock),
                 "amount": _resolve_amount(amounts, self.clock), "computed_at": self.clock,
-                "l1_active": len(self.facts(sid))}
+                "l1_active": len(facts)}
+
+    def recompute(self, sid: str) -> dict:
+        card = self._build_card(sid, None)
         self.db.execute("INSERT OR REPLACE INTO l2_cards VALUES (?,?,?)",
                         (sid, json.dumps(card, ensure_ascii=False), self.clock))
         return card
 
-    def card(self, sid: str) -> dict | None:
+    def card(self, sid: str, *, user: str | None = None) -> dict | None:
+        if user:
+            return self._build_card(sid, user)
         r = self.db.execute("SELECT card FROM l2_cards WHERE scholarship_id=?", (sid,)).fetchone()
         return json.loads(r["card"]) if r else None
 
-    def cards(self) -> list[dict]:
+    def cards(self, *, user: str | None = None) -> list[dict]:
+        if user:
+            ids = self.db.execute(
+                "SELECT scholarship_id FROM l2_cards UNION SELECT scholarship_id FROM l1_facts "
+                "WHERE source_type='user' AND source_url=? AND status='active' ORDER BY scholarship_id",
+                (f"user:{user}",))
+            return [self._build_card(r[0], user) for r in ids]
         return [json.loads(r["card"]) for r in self.db.execute("SELECT card FROM l2_cards ORDER BY scholarship_id")]
 
     # ---------- L3: резюме (код, без модели) ----------
-    def summary_l3(self, limit: int = 15) -> dict:
+    def summary_l3(self, limit: int = 15, *, user: str | None = None) -> dict:
         rows = []
-        for c in self.cards():
+        cards = self.cards(user=user)
+        for c in cards:
             w = c["deadline"]["working"]
             if w:
                 rows.append({"id": c["scholarship_id"], "deadline": w["date"], "status": c["deadline"]["status"]})
         rows.sort(key=lambda x: resolve_date(x["deadline"], TARGET_CYCLE) or "9999")
         attention = [r for r in rows if r["status"] in ("конфликт", "вероятен", "устарел")]
         return {"today": self.clock, "nearest": rows[:limit], "attention": attention[:limit],
-                "total_cards": len(self.cards())}
+                "total_cards": len(cards)}
 
     # ---------- эпизодическая память ----------
     def add_turn(self, session_id: str, role: str, text: str) -> int:
@@ -283,7 +315,8 @@ def _resolve_deadlines(facts: list[dict], clock: str) -> dict:
     same = [f for f in facts if _cycle_rank(f["cycle"]) == top_cycle]
     same.sort(key=lambda f: (SOURCE_RANK[f["source_type"]], f["checked_at"]), reverse=True)
     best = same[0]
-    differing = [f for f in same if f["value"] != best["value"] and f["scope"] == best["scope"]]
+    same = [f for f in same if (f["scope"], f["scope_detail"]) == (best["scope"], best["scope_detail"])]
+    differing = [f for f in same if f["value"] != best["value"]]
     status = None
     if differing:
         status = "конфликт"
