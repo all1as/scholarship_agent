@@ -149,7 +149,7 @@ def search_scholarships(store: Store, user: str, country: str | None = None, reg
         rows.append(v)
     rows.sort(key=_deadline_key)
     return {"today": today, "found": len(rows), "items": rows[:max(1, min(limit, 15))],
-            "note": "только стипендии из тетради (100 официальных страниц, снимки 25.10.2026); живой поиск не подключён"}
+            "note": f"только стипендии из тетради ({store.base_note})"}
 
 
 def get_scholarship(store: Store, user: str, id: str) -> dict:

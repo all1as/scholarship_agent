@@ -46,6 +46,9 @@ class Store:
             self.db.execute("ALTER TABLE bot_checks ADD COLUMN kind TEXT DEFAULT 'other'")
         doc = json.loads(Path(base_path).read_text(encoding="utf-8"))
         self.base: dict[str, dict] = doc["scholarships"]
+        self.base_note = (f"{len(self.base)} стипендий с официальных страниц, "
+                          + (f"перепроверено {doc['refreshed']}" if doc.get("refreshed") else "снимки от 2026-10-25")
+                          + (f", поиск новых — {doc['discovered']}" if doc.get("discovered") else ""))
         self.db.execute("CREATE TABLE IF NOT EXISTS bot_meta (key TEXT PRIMARY KEY, value TEXT)")
         stamp = f"{doc.get('refreshed')}|{doc.get('discovered')}|{len(self.base)}"
         if not self.db.execute("SELECT 1 FROM l2_cards LIMIT 1").fetchone():

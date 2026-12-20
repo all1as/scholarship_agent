@@ -36,7 +36,7 @@ FIELDS = {"cs": "CS / Data Science / ML", "eng": "Инженерия / embedded"
 REGION_NAMES = {"EU": "ЕС", "UK": "Великобритания", "CH": "Швейцария", "US": "США", "CA": "Канада", "NORDICS": "Скандинавия"}
 STATUS_ICON = {"подтверждён": "✅", "вероятен": "🟡", "конфликт": "⚠️", "устарел": "🕓", "не указано": "❔"}
 
-HELP = ("Я веду тетрадь стипендий на зарубежную магистратуру: 100 официальных страниц (снимки от 25.10.2026), "
+HELP = ("Я веду тетрадь стипендий на зарубежную магистратуру ({base_note}); "
         "у каждого факта — ссылка, цитата и дата проверки.\n\n"
         "Спросите, например:\n• Какой дедлайн у Eiffel?\n• Что закрывается в ближайший месяц в Германии?\n"
         "• Сколько платит DAAD?\n• Мне сказали, что дедлайн ETH ESOP 1 ноября — исправь\n\n"
@@ -77,7 +77,7 @@ def fmt_item(v: dict, today: str) -> str:
 async def cmd_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
     s = store(ctx)
     if s.has_consent(uid(update)) and (s.profile(uid(update)) or {}).get("citizenship"):
-        await update.message.reply_text(HELP)
+        await update.message.reply_text(HELP.format(base_note=store(ctx).base_note))
         return
     await update.message.reply_text(
         "Привет! Я помогаю найти и отслеживать стипендии на магистратуру за рубежом.\n\n"
@@ -114,13 +114,13 @@ async def finish_onboarding(msg, ctx, user: str) -> None:
                   fields=[FIELDS[f] for f in ctx.user_data.get("fields", [])], regions=ctx.user_data.get("regions", []))
     for k in ("onboarding", "fields", "regions", "citizenship"):
         ctx.user_data.pop(k, None)
-    await msg.reply_text("Профиль сохранён.\n\n" + HELP)
+    await msg.reply_text("Профиль сохранён.\n\n" + HELP.format(base_note=store(ctx).base_note))
 
 
 # ---------- команды без модели ----------
 
 async def cmd_help(update: Update, ctx) -> None:
-    await update.message.reply_text(HELP)
+    await update.message.reply_text(HELP.format(base_note=store(ctx).base_note))
 
 
 async def cmd_profile(update: Update, ctx) -> None:
