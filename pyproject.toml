@@ -12,6 +12,7 @@ dependencies = [
     "pydantic>=2",
     "pypdf",
     "python-dotenv",
+    "python-telegram-bot[job-queue]>=21",
     "statsmodels>=0.14",
     "tavily-python",
     "tiktoken>=0.9",

@@ -1,0 +1,133 @@
+"""Бот без сети: инструменты поверх тетради, исправления, удаление данных, проверки, цикл модели на заглушке."""
+import asyncio
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace as NS
+
+from harness.bot import llm, tools as T
+from harness.bot.store import Store
+
+BASE = {"scholarships": {
+    "alpha": {"id": "alpha", "name": "Alpha Excellence Scholarship", "country": "Germany", "type": "foundation",
+              "official_url": "https://alpha.example/apply", "pages_failed": [],
+              "application_deadlines": [{"date": "2027-01-15", "granularity": "day", "cycle": "2027/28", "scope": "global",
+                                         "scope_detail": None, "quote": "Apply by 15 January 2027", "page": "alpha/1.txt",
+                                         "source_url": "https://alpha.example/apply", "checked_at": "2026-12-19"}],
+              "other_dates": [{"type": "results", "date": "2027-04", "quote": "Results in April 2027"}],
+              "amount": {"value": 1200, "currency": "EUR", "period": "month", "full_coverage": None,
+                         "quote": "EUR 1,200 per month", "page": "alpha/1.txt",
+                         "source_url": "https://alpha.example/apply", "checked_at": "2026-12-19"},
+              "eligibility_rules": [{"field": "citizenship", "policy": "exclude", "countries": ["RU"],
+                                     "quote": "Citizens of Russia are not eligible"}]},
+    "beta": {"id": "beta", "name": "Beta University Award", "country": "UK", "type": "university",
+             "official_url": "https://beta.example", "pages_failed": [], "application_deadlines": [],
+             "other_dates": [], "amount": None, "eligibility_rules": []}}}
+
+
+class BotToolsTest(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        base = Path(self.dir.name) / "base.json"
+        base.write_text(json.dumps(BASE), encoding="utf-8")
+        self.s = Store(Path(self.dir.name) / "bot.sqlite", base, today="2026-12-20")
+        self.s.give_consent("u1")
+        T.set_profile(self.s, "u1", citizenship="ru", regions=["EU"])
+        llm.TRACE_LOG = Path(self.dir.name) / "traces.jsonl"
+
+    def tearDown(self):
+        self.s.db.close()
+        self.dir.cleanup()
+
+    def test_view_flags_and_eligibility(self):
+        v = T.view(self.s, "u1", "alpha", full=True)
+        self.assertEqual(v["deadline"]["date"], "2027-01-15")
+        self.assertEqual(v["eligibility_for_profile"], "ineligible")
+        self.assertTrue(any("недоступна" in c for c in v["needs_check"]))
+        self.assertEqual(v["other_dates"][0]["type"], "results")
+        beta = T.view(self.s, "u1", "beta")
+        self.assertEqual(beta["deadline"]["status"], "не указано")
+        self.assertTrue(beta["needs_check"])
+
+    def test_search_hides_ineligible_by_default(self):
+        self.assertEqual(T.search_scholarships(self.s, "u1", country="Германия")["found"], 0)
+        self.assertEqual(T.search_scholarships(self.s, "u1", country="Германия", include_ineligible=True)["found"], 1)
+
+    def test_correction_is_personal_and_earlier_wins(self):
+        res = T.correct_fact(self.s, "u1", "alpha", "deadline", "2027-01-10", note="сказали в приёмной")
+        self.assertEqual(res["card"]["deadline"]["date"], "2027-01-10")
+        self.assertEqual(res["card"]["deadline"]["status"], "конфликт")
+        self.assertEqual(T.view(self.s, "u2", "alpha")["deadline"]["date"], "2027-01-15")   # другой пользователь не видит
+        self.assertEqual(T.correct_fact(self.s, "u1", "alpha", "deadline", "2027-02-30")["error"], "bad_date")
+
+    def test_checks_and_forget(self):
+        T.favorites(self.s, "u1", "add", "alpha")
+        cid = T.create_check(self.s, "u1", "beta", "найти дедлайн")["check_id"]
+        self.assertEqual(T.create_check(self.s, "u1", "beta", "найти дедлайн")["check_id"], cid)   # без дублей
+        self.assertTrue(self.s.resolve_check(cid, "u1", "confirmed", "ok"))
+        self.assertFalse(self.s.resolve_check(cid, "u1", "confirmed", "ok"))
+        T.correct_fact(self.s, "u1", "alpha", "deadline", "2027-01-10")
+        n = self.s.forget("u1")
+        self.assertEqual((n["facts"], n["user_lists"], n["bot_profiles"]), (1, 1, 1))
+        self.assertIsNone(self.s.profile("u1"))
+        self.assertEqual(T.view(self.s, "u1", "alpha")["deadline"]["date"], "2027-01-15")
+
+    def test_upcoming(self):
+        T.favorites(self.s, "u1", "add", "alpha")
+        res = T.upcoming_deadlines(self.s, "u1", days=30, only_favorites=True)
+        self.assertEqual([(r["id"], r["days_left"]) for r in res["items"]], [("alpha", 26)])
+
+    def test_answer_loop_with_tools_and_streaming(self):
+        def chunk(content=None, calls=None, usage=None):
+            choices = [] if usage else [NS(delta=NS(content=content, tool_calls=calls))]
+            return NS(choices=choices, usage=usage)
+
+        usage = NS(prompt_tokens=1000, completion_tokens=100, prompt_tokens_details=NS(cached_tokens=800))
+        call = NS(index=0, id="c1", function=NS(name="get_scholarship", arguments='{"id": "alpha"}'))
+        rounds = [[chunk(calls=[call]), chunk(usage=usage)],
+                  [chunk("Дедлайн Alpha — "), chunk("15 января 2027."), chunk(usage=usage)]]
+
+        class Stream:
+            def __init__(self, items):
+                self.items = iter(items)
+
+            def __aiter__(self):
+                return self
+
+            async def __anext__(self):
+                try:
+                    return next(self.items)
+                except StopIteration:
+                    raise StopAsyncIteration
+
+        class Client:
+            def __init__(self):
+                self.chat = NS(completions=self)
+                self.calls = []
+
+            async def create(self, **kw):
+                self.calls.append(kw)
+                return Stream(rounds[len(self.calls) - 1])
+
+        seen = []
+
+        async def on_text(t):
+            seen.append(t)
+
+        client = Client()
+        reply = asyncio.run(llm.answer(client, self.s, "u1", "Какой дедлайн у Alpha?", [], on_text))
+        self.assertEqual(reply.text, "Дедлайн Alpha — 15 января 2027.")
+        self.assertEqual(reply.scholarships, ["alpha"])
+        self.assertIn("alpha", reply.needs_check)
+        self.assertEqual(seen[-1], reply.text)
+        self.assertEqual(client.calls[1]["messages"][-1]["role"], "tool")
+        trace = json.loads(llm.TRACE_LOG.read_text(encoding="utf-8").splitlines()[-1])
+        self.assertEqual([t["name"] for t in trace["steps"][0]["tools"]], ["get_scholarship"])
+        self.assertNotIn("Какой дедлайн", json.dumps(trace, ensure_ascii=False))   # текст вопроса не логируется
+        self.assertIsNotNone(trace["ttft_ms"])
+        self.assertGreater(reply.usd, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
