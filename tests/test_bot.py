@@ -91,6 +91,32 @@ class BotToolsTest(unittest.TestCase):
         self.assertIsNone(self.s.profile("u1"))
         self.assertEqual(T.view(self.s, "u1", "alpha")["deadline"]["date"], "2027-01-15")
 
+    def test_sync_base_after_refresh(self):
+        """Перепроверка: новая дата добавляется, старая уходит в superseded, неизменные факты не дублируются,
+        исправление пользователя остаётся; новая стипендия из discovery появляется в тетради."""
+        T.correct_fact(self.s, "u1", "beta", "deadline", "2027-03-01")
+        doc = json.loads(json.dumps(BASE))
+        doc["scholarships"]["alpha"]["application_deadlines"][0].update(date="2027-01-20", quote="Apply by 20 January 2027",
+                                                                         checked_at="2026-12-20")
+        doc["scholarships"]["gamma"] = {**doc["scholarships"]["beta"], "id": "gamma", "name": "Gamma Discovered Award"}
+        doc["refreshed"] = "2026-12-20"
+        path = Path(self.dir.name) / "base2.json"
+        path.write_text(json.dumps(doc), encoding="utf-8")
+        self.s.db.close()
+        s2 = Store(Path(self.dir.name) / "bot.sqlite", path, today="2026-12-20")
+        try:
+            facts = s2.nb.facts("alpha", "application_deadline", active_only=False)
+            self.assertEqual(sorted((f["value"], f["status"]) for f in facts),
+                             [("2027-01-15", "superseded"), ("2027-01-20", "active")])
+            self.assertEqual(T.view(s2, "u1", "alpha")["deadline"]["date"], "2027-01-20")
+            self.assertEqual(T.view(s2, "u1", "beta")["deadline"]["date"], "2027-03-01")      # исправление на месте
+            self.assertIn("gamma", s2.base)
+            self.assertIsNotNone(s2.nb.card("gamma"))
+            self.assertFalse(s2.sync_base(f"2026-12-20|None|{len(s2.base)}")["synced"])     # повторно не синхронизирует
+        finally:
+            s2.db.close()
+            self.s = Store(Path(self.dir.name) / "bot.sqlite", path, today="2026-12-20")
+
     def test_upcoming(self):
         T.favorites(self.s, "u1", "add", "alpha")
         res = T.upcoming_deadlines(self.s, "u1", days=30, only_favorites=True)

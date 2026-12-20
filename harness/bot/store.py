@@ -44,12 +44,49 @@ class Store:
         self.db.executescript(BOT_SCHEMA)
         if "kind" not in {r["name"] for r in self.db.execute("PRAGMA table_info(bot_checks)")}:
             self.db.execute("ALTER TABLE bot_checks ADD COLUMN kind TEXT DEFAULT 'other'")
-        self.base: dict[str, dict] = json.loads(Path(base_path).read_text(encoding="utf-8"))["scholarships"]
+        doc = json.loads(Path(base_path).read_text(encoding="utf-8"))
+        self.base: dict[str, dict] = doc["scholarships"]
+        self.db.execute("CREATE TABLE IF NOT EXISTS bot_meta (key TEXT PRIMARY KEY, value TEXT)")
+        stamp = f"{doc.get('refreshed')}|{doc.get('discovered')}|{len(self.base)}"
         if not self.db.execute("SELECT 1 FROM l2_cards LIMIT 1").fetchone():
             with self.db:
                 for sid, item in self.base.items():
                     populate(self.nb, sid, item)
+                self.db.execute("INSERT OR REPLACE INTO bot_meta VALUES ('base_stamp', ?)", (stamp,))
+        else:
+            self.sync_base(stamp)
         self.db.commit()
+
+    def sync_base(self, stamp: str) -> dict:
+        """База обновилась (перепроверка, discovery) → тетрадь догоняет её, ничего не затирая (ADR-001, ADR-002):
+        новые факты добавляются, у тех же фактов обновляется дата проверки, факты, которых больше нет на странице,
+        получают статус superseded со следом в журнале. Исправления пользователей не трогаются."""
+        r = self.db.execute("SELECT value FROM bot_meta WHERE key='base_stamp'").fetchone()
+        if r and r["value"] == stamp:
+            return {"synced": False}
+        n = {"added_or_confirmed": 0, "superseded": 0, "scholarships": 0}
+        with self.db:
+            for sid, item in self.base.items():
+                old = {f["id"] for f in self.nb.facts(sid) if f["source_type"] == "official"}
+                keep = set()
+                for field, facts in (("application_deadline", item.get("application_deadlines") or []),
+                                     ("amount", [item["amount"]] if item.get("amount") else [])):
+                    for f in facts:
+                        value = f["date"] if field == "application_deadline" else {
+                            k: f.get(k) for k in ("value", "currency", "period", "full_coverage")}
+                        fid, _ = self.nb.add_fact(sid, field, value, source_type="official", quote=f.get("quote"),
+                                                  page=f.get("page"), source_url=f.get("source_url"),
+                                                  checked_at=f.get("checked_at") or self.today, cycle=f.get("cycle"),
+                                                  scope=f.get("scope", "global"), scope_detail=f.get("scope_detail"))
+                        keep.add(fid)
+                        n["added_or_confirmed"] += 1
+                for fid in old - keep:
+                    self.nb.set_status(fid, "superseded", f"нет на странице при перепроверке {self.today}")
+                    n["superseded"] += 1
+                self.nb.recompute(sid)
+                n["scholarships"] += 1
+            self.db.execute("INSERT OR REPLACE INTO bot_meta VALUES ('base_stamp', ?)", (stamp,))
+        return {"synced": True, **n}
 
     # ---------- время ----------
     def set_today(self, today: str) -> None:
