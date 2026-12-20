@@ -61,15 +61,33 @@ class BotToolsTest(unittest.TestCase):
         self.assertEqual(T.view(self.s, "u2", "alpha")["deadline"]["date"], "2027-01-15")   # другой пользователь не видит
         self.assertEqual(T.correct_fact(self.s, "u1", "alpha", "deadline", "2027-02-30")["error"], "bad_date")
 
+    def test_checks_split_by_kind_and_user_eligibility(self):
+        T.correct_fact(self.s, "u1", "alpha", "deadline", "2027-01-10")      # конфликт → дату надо сверить
+        ids = T.create_check(self.s, "u1", "alpha")["check_ids"]           # кнопка «Проверить»: по задаче на вопрос
+        kinds = [c["kind"] for c in self.s.checks("u1")]
+        self.assertEqual(sorted(kinds), ["deadline_verify", "eligibility"])
+        self.assertEqual(T.create_check(self.s, "u1", "alpha")["check_ids"], ids)   # без дублей
+        self.assertEqual([c["kind"] for c in self.s.checks("u1") if c["scholarship_id"] == "alpha"].count("eligibility"), 1)
+        T.create_check(self.s, "u1", "beta")                                  # дедлайна нет + условия не указаны
+        self.assertEqual(sorted(c["kind"] for c in self.s.checks("u1") if c["scholarship_id"] == "beta"),
+                         ["deadline_missing", "eligibility"])
+        # пользователь проверил условия сам: его решение заменяет вывод по странице и снимает предупреждение
+        self.s.set_user_eligibility("u1", "alpha", "eligible")
+        v = T.view(self.s, "u1", "alpha")
+        self.assertEqual(v["eligibility_for_profile"], "eligible_by_user")
+        self.assertFalse([i for i in v["check_items"] if i["kind"] == "eligibility"])
+        self.assertEqual(T.search_scholarships(self.s, "u1", country="Германия")["found"], 1)
+
     def test_checks_and_forget(self):
         T.favorites(self.s, "u1", "add", "alpha")
-        cid = T.create_check(self.s, "u1", "beta", "найти дедлайн")["check_id"]
-        self.assertEqual(T.create_check(self.s, "u1", "beta", "найти дедлайн")["check_id"], cid)   # без дублей
+        cid = T.create_check(self.s, "u1", "beta", "найти дедлайн")["check_ids"][0]
+        self.assertEqual(T.create_check(self.s, "u1", "beta", "найти дедлайн")["check_ids"][0], cid)   # без дублей
         self.assertTrue(self.s.resolve_check(cid, "u1", "confirmed", "ok"))
         self.assertFalse(self.s.resolve_check(cid, "u1", "confirmed", "ok"))
+        self.s.set_user_eligibility("u1", "alpha", "ineligible")
         T.correct_fact(self.s, "u1", "alpha", "deadline", "2027-01-10")
         n = self.s.forget("u1")
-        self.assertEqual((n["facts"], n["user_lists"], n["bot_profiles"]), (1, 1, 1))
+        self.assertEqual((n["facts"], n["user_lists"], n["bot_profiles"], n["bot_eligibility"]), (1, 1, 1, 1))
         self.assertIsNone(self.s.profile("u1"))
         self.assertEqual(T.view(self.s, "u1", "alpha")["deadline"]["date"], "2027-01-15")
 

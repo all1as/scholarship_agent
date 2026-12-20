@@ -162,10 +162,22 @@ async def cmd_checks(update: Update, ctx) -> None:
         return
     for c in items[:10]:
         name = s.base[c["scholarship_id"]]["name"]
-        text = f"📌 {name}\nЧто проверить: {c['what']}\nГде: {c['url']}" + (f"\nЦитата: «{c['quote'][:300]}»" if c["quote"] else "")
-        await update.message.reply_text(text, disable_web_page_preview=True, reply_markup=Kb([[
-            Btn("✅ Верно", callback_data=f"ok:{c['id']}"), Btn("✏️ Неверно", callback_data=f"fix:{c['id']}"),
-            Btn("🗑 Снять", callback_data=f"drop:{c['id']}")]]))
+        kind = c.get("kind") or "other"
+        title, quote_label = CHECK_TITLE[kind]
+        text = f"📌 {name}\n{title}: {c['what']}\nГде: {c['url']}" + (f"\n{quote_label}: «{c['quote'][:300]}»" if c["quote"] else "")
+        buttons = [Btn(label, callback_data=f"{action}:{c['id']}") for label, action in CHECK_BUTTONS[kind]]
+        await update.message.reply_text(text, disable_web_page_preview=True,
+                                        reply_markup=Kb([buttons, [Btn("🗑 Снять", callback_data=f"drop:{c['id']}")]]))
+
+
+CHECK_TITLE = {"deadline_missing": ("Найти дедлайн", "На странице сейчас"),
+               "deadline_verify": ("Сверить дату", "Цитата"),
+               "eligibility": ("Проверить условия", "Условия на странице"),
+               "other": ("Что проверить", "Цитата")}
+CHECK_BUTTONS = {"deadline_missing": [("📅 Нашёл дедлайн", "fix"), ("🤷 Не нашёл", "nf")],
+                 "deadline_verify": [("✅ Дата верна", "ok"), ("✏️ Другая дата", "fix")],
+                 "eligibility": [("✅ Подхожу", "el1"), ("⛔ Не подхожу", "el0")],
+                 "other": [("✅ Готово", "ok")]}
 
 
 async def cmd_forget(update: Update, ctx) -> None:
@@ -213,18 +225,30 @@ async def on_button(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
         await q.message.reply_text(("⭐ Добавлено в избранное: " if kind == "fav" else "Убрано из избранного: ") + s.base[arg]["name"]
                                    + ("\nНапомню за 30, 7 и 1 день до дедлайна." if kind == "fav" else ""))
     elif kind == "chk":
-        what = "; ".join(ctx.user_data.get("needs_check", {}).get(arg) or ["сверить дедлайн и условия на официальной странице"])
-        res = T.create_check(s, user, arg, what)
-        await q.message.reply_text(f"📌 Задача на проверку создана: {s.base[arg]['name']}. Список — /checks.")
-        log.info("check_created id=%s", res.get("check_id"))
-    elif kind in ("ok", "drop"):
-        done = s.resolve_check(int(arg), user, "confirmed" if kind == "ok" else "dropped",
-                               "пользователь подтвердил данные" if kind == "ok" else "снята пользователем")
+        res = T.create_check(s, user, arg)
+        ids = res.get("check_ids") or [T.create_check(s, user, arg, "сверить дедлайн и условия на официальной странице")["check_ids"][0]]
+        await q.message.reply_text(f"📌 {s.base[arg]['name']}: задач на проверку — {len(ids)}. Открыть — /checks.")
+        log.info("checks_created n=%d", len(ids))
+    elif kind in ("ok", "drop", "nf"):
+        status, note, answer_ = {"ok": ("confirmed", "пользователь подтвердил", "✅ Отмечено как проверенное."),
+                                 "nf": ("not_found", "пользователь не нашёл дедлайн на сайте",
+                                        "🤷 Понял, дедлайна нет. Оставлю «не указано»; при перепроверке страницы скажу, если он появится."),
+                                 "drop": ("dropped", "снята пользователем", "Снято.")}[kind]
+        done = s.resolve_check(int(arg), user, status, note)
         await q.edit_message_reply_markup(None)
-        await q.message.reply_text(("✅ Отмечено как проверенное." if kind == "ok" else "Снято.") if done else "Уже закрыто.")
+        await q.message.reply_text(answer_ if done else "Уже закрыто.")
+    elif kind in ("el1", "el0"):
+        c = s.check(int(arg), user)
+        if c and s.resolve_check(c["id"], user, "confirmed", "подхожу" if kind == "el1" else "не подхожу"):
+            s.set_user_eligibility(user, c["scholarship_id"], "eligible" if kind == "el1" else "ineligible")
+            await q.edit_message_reply_markup(None)
+            await q.message.reply_text("✅ Запомнил: подходите — больше не буду предупреждать об условиях."
+                                       if kind == "el1" else "⛔ Запомнил: не подходите — скрою её из подборок.")
+        else:
+            await q.message.reply_text("Уже закрыто.")
     elif kind == "fix":
         ctx.user_data["fixing"] = int(arg)
-        await q.message.reply_text("Напишите правильный дедлайн подачи в формате ДД.ММ.ГГГГ и, если хотите, откуда это известно.")
+        await q.message.reply_text("Напишите дедлайн подачи в формате ДД.ММ.ГГГГ и, если хотите, откуда это известно.")
     elif kind == "forget":
         if arg == "yes":
             n = s.forget(user)

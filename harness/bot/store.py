@@ -25,7 +25,15 @@ CREATE TABLE IF NOT EXISTS bot_checks (
 CREATE TABLE IF NOT EXISTS bot_reminders (user_id TEXT, scholarship_id TEXT, deadline TEXT, threshold INTEGER,
   sent_at TEXT, PRIMARY KEY (user_id, scholarship_id, deadline, threshold));
 CREATE TABLE IF NOT EXISTS bot_usage (user_id TEXT, day TEXT, usd REAL, requests INTEGER, PRIMARY KEY (user_id, day));
+CREATE TABLE IF NOT EXISTS bot_eligibility (user_id TEXT, scholarship_id TEXT, verdict TEXT, decided_at TEXT,
+  PRIMARY KEY (user_id, scholarship_id));
 """
+# Вид задачи на проверку определяет, какие ответы у неё бывают (кнопки в /checks):
+#   deadline_missing — дедлайна на странице нет: «нашёл» (дата → исправление) / «не нашёл»;
+#   deadline_verify  — дата устарела или конфликт: «верна» / «другая» (дата → исправление);
+#   eligibility      — доступность для профиля не ясна: «подхожу» / «не подхожу» (запоминается);
+#   other            — задача, поставленная моделью своими словами: «готово».
+CHECK_KINDS = ("deadline_missing", "deadline_verify", "eligibility", "other")
 
 
 class Store:
@@ -34,6 +42,8 @@ class Store:
         self.nb = Notebook(str(db_path), clock=self.today)
         self.db: sqlite3.Connection = self.nb.db
         self.db.executescript(BOT_SCHEMA)
+        if "kind" not in {r["name"] for r in self.db.execute("PRAGMA table_info(bot_checks)")}:
+            self.db.execute("ALTER TABLE bot_checks ADD COLUMN kind TEXT DEFAULT 'other'")
         self.base: dict[str, dict] = json.loads(Path(base_path).read_text(encoding="utf-8"))["scholarships"]
         if not self.db.execute("SELECT 1 FROM l2_cards LIMIT 1").fetchone():
             with self.db:
@@ -77,7 +87,7 @@ class Store:
             n_facts = self.db.execute("DELETE FROM l1_facts WHERE source_url=?", (f"user:{user}",)).rowcount
             n = {"facts": n_facts}
             for table, col in (("bot_profiles", "user_id"), ("bot_checks", "user_id"), ("bot_reminders", "user_id"),
-                               ("bot_usage", "user_id"), ("user_lists", "user_id")):
+                               ("bot_usage", "user_id"), ("user_lists", "user_id"), ("bot_eligibility", "user_id")):
                 n[table] = self.db.execute(f"DELETE FROM {table} WHERE {col}=?", (user,)).rowcount
             n["turns"] = self.db.execute("DELETE FROM sessions WHERE session_id LIKE ?", (f"{user}:%",)).rowcount
             self.db.execute("DELETE FROM session_summary WHERE session_id LIKE ?", (f"{user}:%",))
@@ -86,15 +96,27 @@ class Store:
         return n
 
     # ---------- задачи «проверить» (передача человеку) ----------
-    def add_check(self, user: str, sid: str, what: str, url: str, quote: str) -> int:
-        open_ = self.db.execute("SELECT id FROM bot_checks WHERE user_id=? AND scholarship_id=? AND what=? AND status='open'",
-                                (user, sid, what)).fetchone()
+    def add_check(self, user: str, sid: str, what: str, url: str, quote: str, kind: str = "other") -> int:
+        assert kind in CHECK_KINDS, kind
+        open_ = self.db.execute("SELECT id FROM bot_checks WHERE user_id=? AND scholarship_id=? AND kind=? AND status='open'"
+                                + (" AND what=?" if kind == "other" else ""),
+                                (user, sid, kind, *([what] if kind == "other" else []))).fetchone()
         if open_:
             return open_["id"]
         with self.db:
-            cur = self.db.execute("INSERT INTO bot_checks (user_id, scholarship_id, what, url, quote, created_at) VALUES (?,?,?,?,?,?)",
-                                  (user, sid, what, url, quote, self.today))
+            cur = self.db.execute("INSERT INTO bot_checks (user_id, scholarship_id, what, url, quote, created_at, kind) "
+                                  "VALUES (?,?,?,?,?,?,?)", (user, sid, what, url, quote, self.today, kind))
         return cur.lastrowid
+
+    # ---------- доступность, проверенная самим пользователем ----------
+    def user_eligibility(self, user: str, sid: str) -> str | None:
+        r = self.db.execute("SELECT verdict FROM bot_eligibility WHERE user_id=? AND scholarship_id=?", (user, sid)).fetchone()
+        return r["verdict"] if r else None
+
+    def set_user_eligibility(self, user: str, sid: str, verdict: str) -> None:
+        assert verdict in ("eligible", "ineligible")
+        with self.db:
+            self.db.execute("INSERT OR REPLACE INTO bot_eligibility VALUES (?,?,?,?)", (user, sid, verdict, self.today))
 
     def checks(self, user: str, status: str = "open") -> list[dict]:
         return [dict(r) for r in self.db.execute(

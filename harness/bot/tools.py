@@ -54,15 +54,22 @@ def view(store: Store, user: str, sid: str, *, full: bool = False) -> dict:
     profile = store.profile(user)
     elig = assess(item.get("eligibility_rules") or [], _profile_for_rules(profile), bool(item.get("pages_failed"))) \
         if profile and profile.get("citizenship") else None
-    check = [NEEDS_CHECK[dl["status"]]] if dl["status"] in NEEDS_CHECK else []
+    decided = store.user_eligibility(user, sid)        # пользователь сам проверил условия — его решение главнее
+    if decided:
+        elig = decided + "_by_user"
+    items = []                                           # одна задача — один вопрос (вид определяет кнопки)
+    if dl["status"] in NEEDS_CHECK:
+        items.append({"kind": "deadline_missing" if dl["status"] == "не указано" else "deadline_verify",
+                      "what": NEEDS_CHECK[dl["status"]]})
     if elig in ELIG:
-        check.append(ELIG[elig])
+        items.append({"kind": "eligibility", "what": ELIG[elig]})
+    check = [i["what"] for i in items]
     w = dl.get("working") or {}
     out = {"id": sid, "name": item["name"], "country": item["country"], "official_url": item["official_url"],
            "deadline": {"date": w.get("date"), "status": dl["status"], "cycle": w.get("cycle"), "scope": w.get("scope"),
                         "scope_detail": w.get("scope_detail"), "source": w.get("source_type"),
                         "checked_at": w.get("checked_at")} if w else {"status": dl["status"]},
-           "amount": _short_amount(am), "eligibility_for_profile": elig, "needs_check": check}
+           "amount": _short_amount(am), "eligibility_for_profile": elig, "needs_check": check, "check_items": items}
     if full:
         out["deadline"]["quote"] = w.get("quote")
         out["deadline"]["source_url"] = w.get("source_url")
@@ -98,7 +105,7 @@ def search_scholarships(store: Store, user: str, country: str | None = None, reg
         if text and text.lower() not in item["name"].lower():
             continue
         v = view(store, user, sid)
-        if not include_ineligible and v["eligibility_for_profile"] == "ineligible":
+        if not include_ineligible and v["eligibility_for_profile"] in ("ineligible", "ineligible_by_user"):
             continue
         if upcoming_only and _deadline_key(v) < today:
             continue
@@ -165,14 +172,19 @@ def correct_fact(store: Store, user: str, id: str, field: str, value: str, note:
     return {"ok": True, "fact_id": fid, "created": created, "card": view(store, user, id)}
 
 
-def create_check(store: Store, user: str, id: str, what: str) -> dict:
-    """Передача человеку: задача «проверить» с тем, что проверить, ссылкой и цитатой; закрывается в /checks."""
+def create_check(store: Store, user: str, id: str, what: str | None = None) -> dict:
+    """Передача человеку: задачи «проверить», по одной на вопрос, со ссылкой и цитатой; закрываются в /checks.
+    Без what — задачи по всем пунктам needs_check карточки (кнопка «📌 Проверить»); с what — своя задача модели."""
     if id not in store.base:
         return {"error": "not_found"}
     v = view(store, user, id, full=True)
     url = v["deadline"].get("source_url") or store.base[id]["official_url"]
-    cid = store.add_check(user, id, what, url, v["deadline"].get("quote") or "")
-    return {"ok": True, "check_id": cid}
+    items = [{"kind": "other", "what": what}] if what else v["check_items"]
+    ids = [store.add_check(user, id, i["what"], url if i["kind"] != "eligibility" else store.base[id]["official_url"],
+                           (v["deadline"].get("quote") or "") if i["kind"].startswith("deadline") else
+                           "; ".join(r["quote"] for r in v.get("restrictions", []))[:300], kind=i["kind"])
+           for i in items]
+    return {"ok": True, "check_ids": ids}
 
 
 def set_profile(store: Store, user: str, citizenship: str | None = None, fields: list[str] | None = None,
