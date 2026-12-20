@@ -95,6 +95,23 @@ class BotToolsTest(unittest.TestCase):
         T.favorites(self.s, "u1", "add", "alpha")
         res = T.upcoming_deadlines(self.s, "u1", days=30, only_favorites=True)
         self.assertEqual([(r["id"], r["days_left"]) for r in res["items"]], [("alpha", 26)])
+        T.favorites(self.s, "u1", "add", "beta")                     # без даты — не в списке и без напоминания
+        self.assertEqual([r["id"] for r in T.upcoming_deadlines(self.s, "u1", 30, True)["items"]], ["alpha"])
+
+    def test_deadline_info_only_exact_future_dates_remind(self):
+        info = lambda d, c=None: T.deadline_info({"deadline": {"date": d, "cycle": c}}, "2026-12-20")
+        self.assertEqual(info(None)["remind"], False)
+        self.assertEqual(info("2027-01-15")["text"], "15 января 2027 (через 26 дн.)")
+        self.assertTrue(info("2027-01-15")["remind"])
+        self.assertEqual(info("2026-12-21")["when"], "завтра")
+        self.assertEqual(info("2026-12-20")["when"], "сегодня")
+        self.assertFalse(info("2026-02-16")["remind"])
+        self.assertIn("срок прошёл", info("2026-02-16")["text"])
+        self.assertEqual(info("--01-15")["kind"], "no_year")                         # год неизвестен — не напоминаем
+        self.assertTrue(info("--01-15", "2027/28")["remind"])                       # цикл известен — год достраивается
+        self.assertEqual((info("2027-03")["kind"], info("2027-03")["remind"]), ("month", False))
+        self.assertEqual(info("2026-10")["kind"], "past")
+        self.assertFalse(T.view(self.s, "u1", "beta")["deadline"]["can_remind"])
 
     def test_answer_loop_with_tools_and_streaming(self):
         def chunk(content=None, calls=None, usage=None):

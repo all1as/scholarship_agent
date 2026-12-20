@@ -61,18 +61,13 @@ def short(name: str, n: int = 22) -> str:
     return name if len(name) <= n else name[: n - 1] + "…"
 
 
-def fmt_item(v: dict) -> str:
+def fmt_item(v: dict, today: str) -> str:
     d = v.get("deadline") or {}
-    line = f"• {v['name']} ({v['country']}): "
-    if d.get("date"):
-        line += f"{STATUS_ICON.get(d['status'], '')} {d['date']}"
-        if d.get("cycle"):
-            line += f", цикл {d['cycle']}"
-    else:
-        line += f"{STATUS_ICON.get(d.get('status'), '')} дедлайн {d.get('status', 'не указано')}"
-    if "days_left" in v:
-        line += f" — через {v['days_left']} дн."
-    if v.get("eligibility_for_profile") == "ineligible":
+    info = T.deadline_info(v, today)
+    line = f"• {v['name']} ({v['country']}): {STATUS_ICON.get(d.get('status'), '')} {info['text']}"
+    if d.get("date") and d.get("cycle"):
+        line += f", цикл {d['cycle']}"
+    if v.get("eligibility_for_profile") in ("ineligible", "ineligible_by_user"):
         line += " — ⛔ недоступна для профиля"
     return line
 
@@ -140,8 +135,9 @@ async def cmd_favorites(update: Update, ctx) -> None:
     if not res["items"]:
         await update.message.reply_text("В избранном пусто. Спросите про стипендию и нажмите ⭐ под ответом.")
         return
-    rows = [[Btn("✖ " + short(v["name"]), callback_data=f"unfav:{v['id']}")] for v in res["items"][:10]]
-    await update.message.reply_text("Избранное (по ближайшему сроку):\n" + "\n".join(fmt_item(v) for v in res["items"]),
+    rows = [[Btn("Убрать: " + short(v["name"]), callback_data=f"unfav:{v['id']}")] for v in res["items"][:10]]
+    await update.message.reply_text("Избранное (по ближайшему сроку):\n" + "\n".join(fmt_item(v, res["today"]) for v in res["items"])
+                                    + "\n\n🕓 — данные давно не проверялись, ❔ — даты на странице нет.",
                                     reply_markup=Kb(rows))
 
 
@@ -149,9 +145,18 @@ async def cmd_deadlines(update: Update, ctx) -> None:
     s, user = store(ctx), uid(update)
     fav = bool(s.nb.favorites(user))
     res = T.upcoming_deadlines(s, user, days=60 if fav else 30, only_favorites=fav)
-    head = f"Дедлайны подачи в ближайшие {res['days']} дн." + (" по избранному" if fav else " по всей тетради") + f" (сегодня {res['today']}):"
-    body = "\n".join(fmt_item(v) for v in res["items"]) or "ничего."
-    await update.message.reply_text(head + "\n" + body + "\n\n🕓 — данные проверены давно, сверьте на сайте.")
+    scope = "по избранному" if fav else "по всей тетради"
+    if not res["items"] and not res["month_only"]:
+        hint = (" В избранном нет точных дат в этом окне — посмотрите /favorites или спросите, например, "
+                "«что закрывается в Германии до марта?»") if fav else ""
+        await update.message.reply_text(f"Точных дедлайнов подачи в ближайшие {res['days']} дн. {scope} нет.{hint}")
+        return
+    parts = [f"Дедлайны подачи в ближайшие {res['days']} дн. {scope}:"]
+    parts += [fmt_item(v, res["today"]) for v in res["items"]]
+    if res["month_only"]:
+        parts += ["", "Известен только месяц:"] + [fmt_item(v, res["today"]) for v in res["month_only"]]
+    parts += ["", "🕓 — данные давно не проверялись, сверьте на сайте."]
+    await update.message.reply_text("\n".join(parts))
 
 
 async def cmd_checks(update: Update, ctx) -> None:
@@ -201,6 +206,7 @@ async def on_button(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
             await q.message.reply_text("Напишите двухбуквенный код страны гражданства (ISO), например KZ или UZ.")
         else:
             ctx.user_data["citizenship"] = arg
+            ctx.user_data["onboarding"] = "fields"       # иначе следующий текст ошибочно приняли бы за код страны
             await ask_fields(q.message, ctx)
     elif kind == "fld":
         if arg == "done":
@@ -221,9 +227,22 @@ async def on_button(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
                                                    for k in keys[i:i + 3]] for i in range(0, len(keys), 3)]
                                                  + [[Btn("Готово →", callback_data="reg:done")]]))
     elif kind in ("fav", "unfav"):
-        T.favorites(s, user, "add" if kind == "fav" else "remove", arg)
-        await q.message.reply_text(("⭐ Добавлено в избранное: " if kind == "fav" else "Убрано из избранного: ") + s.base[arg]["name"]
-                                   + ("\nНапомню за 30, 7 и 1 день до дедлайна." if kind == "fav" else ""))
+        res = T.favorites(s, user, "add" if kind == "fav" else "remove", arg)
+        name = s.base[arg]["name"]
+        if kind == "unfav":
+            await q.message.reply_text(f"Убрано из избранного: {name}" if res.get("changed") else f"{name} уже не в избранном.")
+            return
+        info = T.deadline_info(T.view(s, user, arg), s.today)
+        head = f"⭐ Добавлено в избранное: {name}" if res.get("changed") else f"⭐ {name} уже в избранном."
+        if info["remind"]:
+            tail, kb = f"Дедлайн подачи — {info['text']}. Напомню за 30, 7 и 1 день.", None
+        elif info["kind"] == "past":
+            tail, kb = f"Срок подачи в тетради уже прошёл ({info['text']}) — напоминать не о чем; новый цикл, скорее всего, ещё не объявлен.", None
+        else:
+            tail = (f"Точной даты в тетради нет ({info['text']}), поэтому напомнить не смогу. "
+                    "Могу поставить задачу найти её на сайте.")
+            kb = Kb([[Btn("📌 Найти дедлайн", callback_data=f"chk:{arg}")]])
+        await q.message.reply_text(head + "\n" + tail, reply_markup=kb)
     elif kind == "chk":
         res = T.create_check(s, user, arg)
         ids = res.get("check_ids") or [T.create_check(s, user, arg, "сверить дедлайн и условия на официальной странице")["check_ids"][0]]
@@ -266,9 +285,13 @@ DATE_RX = re.compile(r"(\d{1,2})[./](\d{1,2})[./](20\d{2})")
 
 async def on_text(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
     s, user, text = store(ctx), uid(update), update.message.text or ""
-    if ctx.user_data.get("onboarding") == "citizenship" and re.fullmatch(r"\s*[A-Za-z]{2}\s*", text):
-        ctx.user_data["citizenship"] = text.strip().upper()
-        await ask_fields(update.message, ctx)
+    if ctx.user_data.get("onboarding") == "citizenship":
+        if re.fullmatch(r"\s*[A-Za-z]{2}\s*", text):
+            ctx.user_data["citizenship"] = text.strip().upper()
+            ctx.user_data["onboarding"] = "fields"
+            await ask_fields(update.message, ctx)
+        else:
+            await update.message.reply_text("Нужен двухбуквенный код страны латиницей, например KZ, UZ, BY.")
         return
     if "fixing" in ctx.user_data:
         await handle_fix(update, ctx, s, user, text)
@@ -371,9 +394,9 @@ async def remind(ctx: ContextTypes.DEFAULT_TYPE) -> None:
             if s.reminder_sent(user, v["id"], d, threshold):
                 continue
             try:
-                await ctx.bot.send_message(int(user), f"⏰ Через {left} дн. дедлайн подачи: {v['name']} — {d}"
-                                           f" ({v['deadline']['status']}, проверено {v['deadline'].get('checked_at')}). "
-                                           f"Сверьте на сайте: {v['official_url']}", disable_web_page_preview=True)
+                await ctx.bot.send_message(int(user), f"⏰ Дедлайн подачи {v['name']}: {v['deadline_text']}. "
+                                           f"Данные проверены {v['deadline'].get('checked_at')} — сверьте на сайте: "
+                                           f"{v['official_url']}", disable_web_page_preview=True)
             except Exception as exc:
                 log.warning("reminder_failed %s", type(exc).__name__)
                 continue

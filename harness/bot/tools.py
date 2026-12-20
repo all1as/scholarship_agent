@@ -70,6 +70,9 @@ def view(store: Store, user: str, sid: str, *, full: bool = False) -> dict:
                         "scope_detail": w.get("scope_detail"), "source": w.get("source_type"),
                         "checked_at": w.get("checked_at")} if w else {"status": dl["status"]},
            "amount": _short_amount(am), "eligibility_for_profile": elig, "needs_check": check, "check_items": items}
+    info = deadline_info(out, store.today)
+    out["deadline"]["human"] = info["text"]              # модель и кнопки берут формулировку отсюда, а не из сырой даты
+    out["deadline"]["can_remind"] = info["remind"]
     if full:
         out["deadline"]["quote"] = w.get("quote")
         out["deadline"]["source_url"] = w.get("source_url")
@@ -81,6 +84,40 @@ def view(store: Store, user: str, sid: str, *, full: bool = False) -> dict:
         out["restrictions"] = [{k: r.get(k) for k in ("field", "policy", "countries", "quote")}
                                for r in (item.get("eligibility_rules") or [])[:5]]
     return out
+
+
+MONTHS_GEN = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября",
+              "ноября", "декабря"]
+MONTHS_NOM = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь",
+              "ноябрь", "декабрь"]
+
+
+def deadline_info(v: dict, today: str) -> dict:
+    """Дедлайн по-человечески и можно ли по нему напоминать. Напоминание — только по точной дате в будущем:
+    без даты, без года (цикл неизвестен), только с месяцем или прошедший срок — напоминать не о чем."""
+    d = v.get("deadline") or {}
+    raw, cycle = d.get("date"), d.get("cycle")
+    if not raw:
+        return {"text": "дедлайн не указан на странице", "remind": False, "days_left": None, "kind": "missing"}
+    if raw.startswith("--"):
+        full = resolve_date(raw, cycle)
+        if not full:
+            m, day = int(raw[2:4]), int(raw[5:7])
+            return {"text": f"{day} {MONTHS_GEN[m - 1]} (год на странице не указан)", "remind": False,
+                    "days_left": None, "kind": "no_year"}
+        raw = full
+    if len(raw) == 7:
+        y, m = int(raw[:4]), int(raw[5:7])
+        past = raw < today[:7]
+        return {"text": f"{MONTHS_NOM[m - 1]} {y}" + (" — срок прошёл" if past else " (точный день не указан)"),
+                "remind": False, "days_left": None, "kind": "past" if past else "month"}
+    dd = date.fromisoformat(raw)
+    left = (dd - date.fromisoformat(today)).days
+    text = f"{dd.day} {MONTHS_GEN[dd.month - 1]} {dd.year}"
+    if left < 0:
+        return {"text": text + " — срок прошёл", "remind": False, "days_left": left, "kind": "past"}
+    when = "сегодня" if left == 0 else "завтра" if left == 1 else f"через {left} дн."
+    return {"text": f"{text} ({when})", "remind": True, "days_left": left, "kind": "date", "when": when}
 
 
 def _deadline_key(v: dict) -> str:
@@ -133,19 +170,22 @@ def favorites(store: Store, user: str, action: str = "list", id: str | None = No
 
 
 def upcoming_deadlines(store: Store, user: str, days: int = 60, only_favorites: bool = False) -> dict:
-    today = date.fromisoformat(store.today)
+    """Только точные даты в будущем (то, о чём можно напомнить); срок с точностью до месяца — отдельным списком,
+    чтобы не выдавать «через N дн.», посчитанное от 1-го числа."""
     ids = store.nb.favorites(user) if only_favorites else list(store.base)
-    rows = []
+    rows, months = [], []
+    month_now, month_end = store.today[:7], (date.fromisoformat(store.today).toordinal() + days)
     for sid in ids:
         v = view(store, user, sid)
-        key = _deadline_key(v)
-        if key == "9999" or len(key) < 7:
-            continue
-        d = date.fromisoformat(key if len(key) == 10 else key + "-01")
-        if 0 <= (d - today).days <= days:
-            rows.append({**v, "days_left": (d - today).days})
+        info = deadline_info(v, store.today)
+        if info["remind"] and info["days_left"] <= days:
+            rows.append({**v, "days_left": info["days_left"], "deadline_text": info["text"]})
+        elif info["kind"] == "month":
+            key = _deadline_key(v)
+            if month_now <= key[:7] <= date.fromordinal(month_end).isoformat()[:7]:
+                months.append({**v, "deadline_text": info["text"]})
     rows.sort(key=lambda r: r["days_left"])
-    return {"today": store.today, "days": days, "items": rows[:15]}
+    return {"today": store.today, "days": days, "items": rows[:15], "month_only": months[:10]}
 
 
 def correct_fact(store: Store, user: str, id: str, field: str, value: str, note: str = "") -> dict:
