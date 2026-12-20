@@ -8,8 +8,12 @@
   - карточки: не больше 8; сначала у менее релевантных отрезаются альтернативные значения (рабочее значение,
     статус и источник остаются), затем наименее релевантные выпадают целиком;
   - L3: обрезается до ближайших дедлайнов и блока «требует внимания»;
-  - никогда не режутся: системный промпт, профиль, факты с цитатами для карточки в фокусе (провенанс обязателен).
-    Если системный промпт или профиль не влезают в свой потолок — это ошибка конфигурации, сборка падает.
+  - системный промпт не режется: если он не влезает в свой потолок, это ошибка конфигурации, сборка падает;
+  - профиль не выбрасывается, а при переполнении сжимается до ядра (гражданство, уровень, направление, регионы),
+    а если и ядро не влезает — значения укорачиваются; в cut пишется, что профиль учтён не полностью
+    (мягкий откат вместо ValueError, замечание к КТ4);
+  - факты с цитатами для карточки в фокусе: при переполнении остаются те, что влезают, остальное — в cut;
+  - если сумма блоков со служебными символами всё же больше 16k, сначала укорачивается история, потом карточки.
 L1 (цитаты) попадает в контекст только для карточки в фокусе вопроса (источник, конфликт, исправление).
 """
 
@@ -57,9 +61,9 @@ def build_context(system_prompt: str, profile: dict, l3: dict, cards: list[tuple
                   budget: dict | None = None) -> dict:
     b = {**BUDGET, **(budget or {})}
     cut: list[str] = []
-    parts: dict[str, str] = {"system": system_prompt, "profile": _dump(profile)}
-    if tokens(parts["system"]) > b["system"] or tokens(parts["profile"]) > b["profile"]:
-        raise ValueError("системный промпт или профиль больше своего бюджета — это ошибка конфигурации, а не данных")
+    if tokens(system_prompt) > b["system"]:
+        raise ValueError("системный промпт больше своего бюджета — это ошибка конфигурации, а не данных")
+    parts: dict[str, str] = {"system": system_prompt, "profile": _fit_profile(profile, b["profile"], cut)}
 
     # L3: целиком или только ближайшие + внимание
     l3_text = _dump(l3)
@@ -75,10 +79,12 @@ def build_context(system_prompt: str, profile: dict, l3: dict, cards: list[tuple
 
     # карточки: по релевантности, до MAX_CARDS и бюджета
     kept = []
-    focus_text = _dump(focus_facts) if focus_facts else ""
+    focus = list(focus_facts or [])
+    while focus and tokens(_dump(focus)) > b["cards"] - tokens("[]"):
+        focus.pop()
+        cut.append("факты в фокусе: не все влезли в бюджет, оставлены первые")
+    focus_text = _dump(focus) if focus else ""
     budget_cards = b["cards"] - tokens(focus_text)
-    if budget_cards < tokens("[]"):
-        raise ValueError("факты с цитатами в фокусе превышают бюджет карточек")
     def card_tokens(candidate: str) -> int:
         return tokens("[" + ",".join([*kept, candidate]) + "]")
 
@@ -116,9 +122,41 @@ def build_context(system_prompt: str, profile: dict, l3: dict, cards: list[tuple
         hist.insert(0, t)
     parts["history"] = prefix + "\n".join(hist)
 
+    # служебные символы JSON могут вывести сумму блоков за 16k: режем историю, затем карточки, а не падаем
+    while tokens(_dump(parts)) > TOTAL and (hist or kept):
+        if hist:
+            hist.pop(0)
+            parts["history"] = prefix + "\n".join(hist)
+            cut.append("история: укорочена, чтобы весь контекст влез в 16k")
+        else:
+            kept.pop()
+            parts["cards"] = "[" + ",".join(kept) + "]"
+            cut.append("карточки: последняя выброшена, чтобы весь контекст влез в 16k")
     sizes = {k: tokens(v) for k, v in parts.items()}
     total = tokens(_dump(parts))
     if total > TOTAL:
-        raise ValueError(f"контекст {total} > {TOTAL}")
+        raise ValueError(f"контекст {total} > {TOTAL} даже без истории и карточек — ошибка конфигурации бюджетов")
     return {"parts": parts, "tokens": sizes, "total": total, "cut": cut,
             "cards_in_context": len(kept), "history_turns": len(hist)}
+
+
+PROFILE_CORE = ("citizenship", "degree", "target", "regions")
+
+
+def _fit_profile(profile: dict, limit: int, cut: list[str]) -> str:
+    """Профиль не выбрасывается: без гражданства и направления ответ нарушает фильтр доступности (ADR-005).
+    Переполнение (длинный свободный текст в профиле) → ядро → укороченные значения ядра, с пометкой в cut."""
+    text = _dump(profile)
+    if tokens(text) <= limit:
+        return text
+    core = {k: profile[k] for k in PROFILE_CORE if k in profile}
+    cut.append("профиль: сокращён до ядра " + ", ".join(core) + " — учтён не полностью")
+    width = 400
+    while tokens(_dump(core)) > limit and width > 8:
+        core = {k: (v[:width] if isinstance(v, str) else v[: max(1, width // 40)] if isinstance(v, list) else v)
+                for k, v in core.items()}
+        width //= 2
+    if tokens(_dump(core)) > limit:
+        core = {k: core[k] for k in ("citizenship",) if k in core}
+        cut.append("профиль: оставлено только гражданство")
+    return _dump(core)
