@@ -267,16 +267,24 @@ async def on_text(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
             except BadRequest:
                 pass
 
+    async def status(note: str) -> None:
+        if not last["text"] and note != last.get("status"):
+            last["status"] = note
+            try:
+                await msg.edit_text(note)
+            except BadRequest:
+                pass
+
     session = f"{user}:1"
     history = s.nb.turns(session)
-    reply = await answer(ctx.application.bot_data["llm"], s, user, text, history, on_text=stream)
+    reply = await answer(ctx.application.bot_data["llm"], s, user, text, history, on_text=stream, on_status=status)
     s.add_usage(user, reply.usd)
     s.nb.add_turn(session, "user", text)
     s.nb.add_turn(session, "assistant", reply.text)
     s.commit()
     ctx.user_data["needs_check"] = {**ctx.user_data.get("needs_check", {}), **reply.needs_check}
     rows = []
-    for sid in reply.scholarships[:3]:
+    for sid in mentioned(s, reply)[:3]:
         row = [Btn("⭐ " + short(s.base[sid]["name"]), callback_data=f"fav:{sid}")]
         if sid in reply.needs_check:
             row.append(Btn("📌 Проверить", callback_data=f"chk:{sid}"))
@@ -286,6 +294,25 @@ async def on_text(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
     except BadRequest:
         await update.message.reply_text(reply.text, disable_web_page_preview=True, reply_markup=Kb(rows) if rows else None)
     log.info("answer trace=%s status=%s usd=%.5f", reply.trace_id, reply.status, reply.usd)
+
+
+GENERIC = {"scholarship", "scholarships", "university", "universities", "excellence", "program", "programme",
+           "master", "masters", "global", "international", "award", "awards", "stipendium", "study", "studies",
+           "students", "student", "graduate", "fellowship", "government", "scholarship-program", "for", "the", "and",
+           "erasmus", "mundus", "joint", "degree"}
+
+
+def mentioned(s: Store, reply) -> list[str]:
+    """Стипендии, названные в тексте ответа, в порядке упоминания — под ними кнопки ⭐ и 📌.
+    Найденные инструментами, но не названные в ответе, кнопок не получают."""
+    text = reply.text.lower()
+    hits = []
+    for sid in reply.scholarships:
+        words = [w for w in re.findall(r"[a-zà-ÿ0-9]+", s.base[sid]["name"].lower()) if len(w) >= 3 and w not in GENERIC]
+        pos = [text.find(w) for w in words if w in text]
+        if pos:
+            hits.append((min(pos), sid))
+    return [sid for _, sid in sorted(hits)]
 
 
 async def handle_fix(update: Update, ctx, s: Store, user: str, text: str) -> None:
@@ -333,6 +360,17 @@ async def remind(ctx: ContextTypes.DEFAULT_TYPE) -> None:
     log.info("reminders sent=%d", sent)
 
 
+async def on_error(update: object, ctx: ContextTypes.DEFAULT_TYPE) -> None:
+    """Любая ошибка обработчика — в лог с трассой и короткий ответ пользователю, а не молчание."""
+    log.error("handler_error %s", type(ctx.error).__name__, exc_info=ctx.error)
+    chat = getattr(update, "effective_chat", None)
+    if chat:
+        try:
+            await ctx.bot.send_message(chat.id, "Что-то пошло не так, попробуйте ещё раз.")
+        except Exception:
+            pass
+
+
 async def post_init(app: Application) -> None:
     await app.bot.set_my_commands([BotCommand("start", "начать / анкета"), BotCommand("deadlines", "ближайшие дедлайны"),
                                    BotCommand("favorites", "избранное"), BotCommand("checks", "что проверить"),
@@ -342,7 +380,11 @@ async def post_init(app: Application) -> None:
 
 def main() -> None:
     load_dotenv(ROOT / ".env")
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
+    handlers = [logging.StreamHandler()]
+    if os.getenv("BOT_LOG", "data/bot.log"):
+        (ROOT / os.getenv("BOT_LOG", "data/bot.log")).parent.mkdir(exist_ok=True)
+        handlers.append(logging.FileHandler(ROOT / os.getenv("BOT_LOG", "data/bot.log"), encoding="utf-8"))
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s", handlers=handlers)
     logging.getLogger("httpx").setLevel(logging.WARNING)        # не логировать URL с токеном бота
     from openai import AsyncOpenAI
     s = Store(ROOT / os.getenv("BOT_DB", "data/bot.sqlite"), ROOT / os.getenv("BOT_BASE", "data/bot_base.json"))
@@ -353,6 +395,7 @@ def main() -> None:
         app.add_handler(CommandHandler(name, fn))
     app.add_handler(CallbackQueryHandler(on_button))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_text))
+    app.add_error_handler(on_error)
     app.job_queue.run_daily(remind, time=dtime(hour=10, tzinfo=TZ), name="reminders")
     log.info("bot started: %d scholarships, model %s", len(s.base), os.getenv("BOT_MODEL", "gpt-6.1-terra"))
     app.run_polling(allowed_updates=Update.ALL_TYPES)

@@ -20,6 +20,9 @@ from .store import Store
 from .tools import IMPL, SCHEMAS
 
 MODEL = os.getenv("BOT_MODEL", "gpt-6.1-terra")
+# gpt-6.1-terra в /v1/chat/completions не принимает вызов инструментов вместе с reasoning_effort, кроме "none"
+# (ответ API 400, 20.12.2026). Слою ответов рассуждение не нужно: факты, статусы и фильтры считает код.
+REASONING = os.getenv("BOT_REASONING", "none")
 MAX_STEPS = 5
 HISTORY_TURNS = 6
 
@@ -80,8 +83,15 @@ def _collect(result: dict, sids: list[str], checks: dict[str, list[str]]) -> Non
             checks[sid] = it["needs_check"]
 
 
+TOOL_STATUS = {"search_scholarships": "🔎 Ищу в тетради…", "get_scholarship": "📄 Открываю карточки…",
+               "favorites": "⭐ Смотрю избранное…", "upcoming_deadlines": "📅 Считаю ближайшие сроки…",
+               "correct_fact": "✏️ Записываю исправление…", "create_check": "📌 Ставлю задачу на проверку…",
+               "set_profile": "👤 Обновляю профиль…"}
+
+
 async def answer(client, store: Store, user: str, text: str, history: list[dict],
-                 on_text: Callable[[str], Awaitable[None]] | None = None) -> Reply:
+                 on_text: Callable[[str], Awaitable[None]] | None = None,
+                 on_status: Callable[[str], Awaitable[None]] | None = None) -> Reply:
     trace = {"trace_id": uuid.uuid4().hex, "user": _user_hash(user), "model": MODEL, "start": time.time(),
              "steps": [], "question_chars": len(text), "today": store.today}
     t0 = time.perf_counter()
@@ -96,7 +106,7 @@ async def answer(client, store: Store, user: str, text: str, history: list[dict]
         for step in range(MAX_STEPS):
             s = {"step": step, "tools": []}
             stream = await client.chat.completions.create(
-                model=MODEL, messages=messages, tools=SCHEMAS, reasoning_effort="low", stream=True,
+                model=MODEL, messages=messages, tools=SCHEMAS, reasoning_effort=REASONING, stream=True,
                 stream_options={"include_usage": True}, store=False)
             content, calls, usage = "", {}, None
             async for chunk in stream:
@@ -116,6 +126,8 @@ async def answer(client, store: Store, user: str, text: str, history: list[dict]
                     c["id"] = tc.id or c["id"]
                     if tc.function and tc.function.name:
                         c["name"] = tc.function.name
+                        if on_status and c["name"] in TOOL_STATUS:      # видимая реакция до текста ответа
+                            await on_status(TOOL_STATUS[c["name"]])
                     if tc.function and tc.function.arguments:
                         c["args"] += tc.function.arguments
             usd = _cost(usage, MODEL)
@@ -151,6 +163,10 @@ async def answer(client, store: Store, user: str, text: str, history: list[dict]
     except Exception as exc:
         reply.status = "quota_exhausted" if quota_exhausted(exc) else "error"
         trace["error"] = type(exc).__name__
+        body = getattr(exc, "body", None)
+        if isinstance(body, dict):                    # сообщение провайдера (не текст пользователя) — для разбора
+            trace["error_detail"] = {"param": body.get("param"), "code": body.get("code"),
+                                     "message": str(body.get("message"))[:300]}
         reply.text = ("Сервис временно недоступен: закончился баланс API. Попробуйте позже."
                       if reply.status == "quota_exhausted" else "Не получилось ответить, попробуйте ещё раз.")
     trace.update(status=reply.status, ttft_ms=round(ttft, 1) if ttft else None,
