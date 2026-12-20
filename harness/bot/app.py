@@ -435,7 +435,10 @@ def main() -> None:
     logging.getLogger("httpx").setLevel(logging.WARNING)        # не логировать URL с токеном бота
     from openai import AsyncOpenAI
     s = Store(ROOT / os.getenv("BOT_DB", "data/bot.sqlite"), ROOT / os.getenv("BOT_BASE", "data/bot_base.json"))
-    app = Application.builder().token(os.environ["TELEGRAM_BOT_TOKEN"]).post_init(post_init).build()
+    # таймауты с запасом: короткий сбой сети до api.telegram.org не должен ронять запуск и опрос
+    app = (Application.builder().token(os.environ["TELEGRAM_BOT_TOKEN"]).post_init(post_init)
+           .connect_timeout(30).read_timeout(30).write_timeout(30).pool_timeout(30)
+           .get_updates_connect_timeout(30).get_updates_read_timeout(60).build())
     app.bot_data.update(store=s, llm=AsyncOpenAI(timeout=60, max_retries=2))
     for name, fn in (("start", cmd_start), ("help", cmd_help), ("profile", cmd_profile), ("favorites", cmd_favorites),
                      ("deadlines", cmd_deadlines), ("checks", cmd_checks), ("forget", cmd_forget)):
