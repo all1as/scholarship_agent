@@ -216,3 +216,26 @@ class BotToolsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MentionedTest(unittest.TestCase):
+    """Кнопки под ответом: только названные стипендии, без дублей по общему слову (DAAD), различимые подписи."""
+
+    def test_shared_word_does_not_mark_sibling(self):
+        from harness.bot.app import labels, mentioned
+        base = {
+            "daad_stem": {"name": "DAAD Study Scholarships for STEM disciplines", "official_url": "https://daad.de/db?detail=1"},
+            "daad_all": {"name": "DAAD Study Scholarships - Master Studies for All Academic Disciplines",
+                         "official_url": "https://daad.de/db?detail=2"},
+            "secai": {"name": "SECAI-Stipendium", "official_url": "https://secai.org/students/scholarships"},
+            "ds": {"name": "Deutschlandstipendium", "official_url": "https://www.deutschlandstipendium.de/en.html"},
+        }
+        text = ("В тетради 21 вариант.\n\n• DAAD STEM — 992 €/мес. https://daad.de/db?detail=1\n\n"
+                "• SECAI — 934 €/мес.\n\n• Deutschlandstipendium — 300 €/мес.")
+        reply = NS(text=text, scholarships=["daad_stem", "daad_all", "secai", "ds", "daad_stem"])
+        self.assertEqual(mentioned(NS(base=base), reply), ["daad_stem", "secai", "ds"])
+        # без ссылки: «DAAD STEM» — 2 из 3 характерных слов, у соседки только «daad»
+        reply = NS(text="• DAAD STEM — 992 €/мес.", scholarships=["daad_all", "daad_stem"])
+        self.assertEqual(mentioned(NS(base=base), reply), ["daad_stem"])
+        a, b = labels([base["daad_stem"]["name"], base["daad_all"]["name"]])
+        self.assertNotEqual(a, b)

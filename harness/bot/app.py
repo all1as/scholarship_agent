@@ -331,8 +331,9 @@ async def on_text(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
     s.commit()
     ctx.user_data["needs_check"] = {**ctx.user_data.get("needs_check", {}), **reply.needs_check}
     rows = []
-    for sid in mentioned(s, reply)[:3]:
-        row = [Btn("⭐ " + short(s.base[sid]["name"]), callback_data=f"fav:{sid}")]
+    picked = mentioned(s, reply)[:3]
+    for sid, label in zip(picked, labels([s.base[x]["name"] for x in picked])):
+        row = [Btn("⭐ " + label, callback_data=f"fav:{sid}")]
         if sid in reply.needs_check:
             row.append(Btn("📌 Проверить", callback_data=f"chk:{sid}"))
         rows.append(row)
@@ -351,15 +352,42 @@ GENERIC = {"scholarship", "scholarships", "university", "universities", "excelle
 
 def mentioned(s: Store, reply) -> list[str]:
     """Стипендии, названные в тексте ответа, в порядке упоминания — под ними кнопки ⭐ и 📌.
-    Найденные инструментами, но не названные в ответе, кнопок не получают."""
+    Найденные инструментами, но не названные в ответе, кнопок не получают. Названной считается стипендия,
+    чья ссылка есть в ответе, или у которой в ответе не меньше половины характерных слов названия: одно общее
+    слово («DAAD») не делает названными все стипендии DAAD. На одно место в тексте — одна, лучшая по совпадению."""
     text = reply.text.lower()
-    hits = []
-    for sid in reply.scholarships:
-        words = [w for w in re.findall(r"[a-zà-ÿ0-9]+", s.base[sid]["name"].lower()) if len(w) >= 3 and w not in GENERIC]
-        pos = [text.find(w) for w in words if w in text]
-        if pos:
-            hits.append((min(pos), sid))
-    return [sid for _, sid in sorted(hits)]
+    best: dict[int, tuple[float, str]] = {}
+    for sid in dict.fromkeys(reply.scholarships):
+        item = s.base[sid]
+        urls = {item.get("official_url")} | {d.get("source_url") for d in item.get("application_deadlines") or []}
+        at = [text.find(u.lower()) for u in urls if u and u.lower() in text]
+        if at:
+            pos, score = min(at), 2.0
+        else:
+            words = list(dict.fromkeys(w for w in re.findall(r"[a-zà-ÿ0-9]+", item["name"].lower())
+                                       if len(w) >= 3 and w not in GENERIC))
+            found = [text.find(w) for w in words if re.search(rf"(?<![a-zà-ÿ0-9]){re.escape(w)}(?![a-zà-ÿ0-9])", text)]
+            score = len(found) / len(words) if words else 0.0
+            if score < 0.5:
+                continue
+            pos = min(found)
+        if pos not in best or score > best[pos][0]:     # одно место в тексте — одна стипендия
+            best[pos] = (score, sid)
+    return [sid for _, (_, sid) in sorted(best.items())]
+
+
+def labels(names: list[str], n: int = 22) -> list[str]:
+    """Подписи кнопок: короткие, но различимые — у совпавших начал показывается отличающаяся часть названия."""
+    first = [short(x, n) for x in names]
+    out = list(first)
+    for i, x in enumerate(names):
+        same = [y for j, y in enumerate(names) if j != i and first[j] == first[i] and y != x]
+        if same and " " in x:
+            k = 0
+            while k < len(x) and all(k < len(y) and y[k] == x[k] for y in same):
+                k += 1
+            out[i] = short(x[:x.find(" ")] + " …" + x[k:].lstrip(" -–"), n)
+    return out
 
 
 async def handle_fix(update: Update, ctx, s: Store, user: str, text: str) -> None:
