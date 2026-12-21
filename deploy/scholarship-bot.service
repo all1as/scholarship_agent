@@ -1,0 +1,23 @@
+[Unit]
+Description=Scholarship notebook Telegram bot (demo)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=scholarbot
+Group=scholarbot
+WorkingDirectory=/opt/scholarship_agent
+ExecStart=/opt/scholarship_agent/.venv/bin/python -m harness.bot.app
+Environment=PYTHONUNBUFFERED=1
+Restart=always
+RestartSec=10
+# изоляция: писать можно только в data/ (база, трейсы, лог); .env читается только этим пользователем
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/scholarship_agent/data
+
+[Install]
+WantedBy=multi-user.target
