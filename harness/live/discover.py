@@ -566,7 +566,10 @@ def m1(day: str | None = None) -> dict:
             continue                      # кандидат (агрегатор, недоступна, не прошла проверку) — не найдено
         hit = lead.get("id") if lead.get("id") in ref else match(ref, (lead.get("admission") or {}).get("scholarship_name") or lead["name"], lead.get("url"))
         if hit:
+            pf = log.get("profile_filter")
             for p in lead.get("profiles", []):
+                if pf and lead.get("id") not in pf[p]["kept"]:
+                    continue              # отсеяно фильтром профиля — в выдаче по профилю его нет
                 found_by[p].add(hit)
             for src in lead.get("sources", ["search"]):
                 by_source.setdefault(src, set()).add(hit)

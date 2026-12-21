@@ -2,6 +2,28 @@
 
 Агент-«тетрадь» для поиска и отслеживания стипендий на магистратуру (STEM/IT, ЕС, UK, США, Канада). Подробности — в [design doc](docs/design_doc.md).
 
+## Защита • Telegram-бот и живой поиск
+
+**Бот** @scolarship_agent_bot — демо-клиент поверх тетради ([9.6](docs/design_doc.md), сценарий показа — [docs/demo_script.md](docs/demo_script.md)): анкета и профиль-фильтр, вопросы с источником и датой проверки, избранное, сроки и напоминания, задачи «проверить» с передачей человеку, исправления пользователя, `/forget`. Код — `harness/bot/`, сервис — `deploy/scholarship-bot.service`. Нужны `TELEGRAM_BOT_TOKEN` и `OPENAI_API_KEY` в `.env`, база `data/bot_base.json` (вне Git):
+
+```bash
+uv run python -m harness.bot.export_base     # база из итогового прогона извлечения (нужны локальные архивы)
+uv run python -m harness.bot.app             # запуск бота
+```
+
+**Живой поиск** — `harness/live/` ([7.12](docs/design_doc.md), ADR-006, ADR-007). Команды платные (OpenAI и кредиты Tavily, `TAVILY_API_KEY`), данные пишутся в `data/live/<день>/`:
+
+```bash
+uv run python -m harness.live.refresh fetch                 # перепроверка страниц базы: что изменилось
+uv run python -m harness.live.refresh extract <день>        # повторное извлечение изменившихся, обновление базы
+uv run python -m harness.live.discover run P1 P2 --sources=search,portals,knowledge   # discovery по профилю
+uv run python -m harness.live.discover filter <день>        # фильтр профиля на выдаче
+uv run python -m harness.live.discover m1 <день>            # M1 по эталонному списку A1
+python eval/scripts/m3.py sample <день>                      # выборка M3; вердикты — по docs/m3_checker_prompt.md
+```
+
+Итог 20–21.12.2026: за 8 недель даты или суммы изменились на 28 % страниц (≈14 % в месяц); discovery после фильтра профиля — M3 0,88 (цель ≥85 % выполнена), M1 0,33 (цель ≥50 % не выполнена, почти всё найденное — совпадения с базой).
+
 ## КТ4 • выбор модели и итоговый прогон
 
 Модель извлечения — `gpt-6.1-terra`: [ADR-004](adr/004-mini.md), сравнение моделей и правки промпта — [8.4](docs/design_doc.md#84-шаг-1-и-шаг-6-на-кт4-правка-промпта-и-выбор-модели), итог на полном наборе — [7.10](docs/design_doc.md#710-итоговый-прогон-извлечения-gpt-61-terra-14122026). На всём наборе: M4 91–92 %, 0 опасных ошибок, M5 88–89 %. На отложенной части M4 83–87 %.
@@ -92,7 +114,8 @@ uv run python -m harness.kt4 replay all --full
 - `spike/` — скрипты спайка.
 - `eval/` — eval-сет, эталонная разметка и скрипты (снимки страниц, проверка меток, согласие разметчиков, отложенная часть).
 - `docs/annotation_guide.md` — инструкция разметчика; `docs/annotator_b_prompt.md` — промпт для второго разметчика.
-- `harness/` — система (оркестратор, тетрадь SQLite, LLM-извлечение), baseline B1 и eval-харнесс (design doc, разделы 5–6).
+- `harness/` — система (оркестратор, тетрадь SQLite, LLM-извлечение), baseline B1 и eval-харнесс (design doc, разделы 5–6); `harness/bot/` — Telegram-бот; `harness/live/` — живые fetch, поиск, перепроверка и discovery.
+- `deploy/` — systemd-юнит бота.
 - `adr/` — архитектурные решения; `runs/` — сохранённые прогоны с метаданными; `tests/` — тесты без сети.
 
 ## Прогон eval (КТ3)
