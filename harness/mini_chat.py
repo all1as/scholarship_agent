@@ -126,18 +126,32 @@ class Chat(Conversation):
                 cards.append(dict(card, name=self.catalog[sid], other_dates=context_dates(raw.get("other_dates", [])),
                                   restrictions=raw.get("eligibility_rules", [])[:5],
                                   eligibility_for_profile=(raw.get("eligibility") or {}).get(self.profile_name)))
-            state = build_context(PROMPT, profile, self.nb.summary_l3(user="viewer"),
-                                  [(1, c) for c in cards], self.nb.turns(str(self.session)), "")
+            self.mentioned = [*getattr(self, "mentioned", []), *ids]
+            args = (PROMPT, profile, self.nb.summary_l3(user="viewer"), [(1, c) for c in cards],
+                    self.nb.turns(str(self.session)))
+            state = build_context(*args, "")
+            if any(c.startswith("история") for c in state["cut"]):
+                # старые реплики вытеснены → их суть подставляет резюме, построенное кодом из тетради (6.3)
+                state = build_context(*args, self.nb.session_digest("viewer", self.mentioned))
             import json
             parts = state["parts"]
             selected = [c["scholarship_id"] for c in json.loads(parts["cards"])]
-            payload = dict(profile=profile, cards=json.loads(parts["cards"]), overview=json.loads(parts["l3"] or "{}"),
-                           history=parts["history"], favorites=self.nb.favorites("viewer"), question=text)
+            payload = dict(profile=json.loads(parts["profile"]), cards=json.loads(parts["cards"]),
+                           overview=json.loads(parts["l3"] or "{}"), history=parts["history"],
+                           favorites=self.nb.favorites("viewer"), question=text)
             messages = [dict(role="system", content=PROMPT), dict(role="user", content=encode(payload))]
             n = tokens(encode(messages))
+            cut = list(state["cut"])
+            while n > 16000 and len(payload["question"]) > 200:
+                # мягкий откат вместо ValueError: укорачиваем вставленный пользователем текст, а не отказываем
+                payload["question"] = payload["question"][: len(payload["question"]) * 3 // 4] + " …[вопрос сокращён]"
+                messages[1] = dict(role="user", content=encode(payload))
+                n = tokens(encode(messages))
+                if "вопрос: сокращён до бюджета контекста" not in cut:
+                    cut.append("вопрос: сокращён до бюджета контекста")
             if n > 16000:
-                raise ValueError("chat context overflow")
-            span.set_attributes(dict(output=encode(dict(selected=selected, cut=state["cut"], tokens=state["tokens"])),
+                raise ValueError("chat context overflow даже после сокращения вопроса — ошибка конфигурации бюджетов")
+            span.set_attributes(dict(output=encode(dict(selected=selected, cut=cut, tokens=state["tokens"])),
                                      context_tokens=n, read_sha256=digest(payload)))
             return messages
 

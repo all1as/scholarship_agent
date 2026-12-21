@@ -53,7 +53,14 @@ def _events(res: Result, **kv) -> list[dict]:
 def s1_run(agent, ctx):
     found = agent.discover(ctx, "Chevening Scholarships")
     missing = agent.discover(ctx, "Hogwarts Wizarding Excellence Scholarship")
-    return {"found": found, "missing": missing}
+    # стипендия существует, но поиск недоступен: два таймаута подряд и ошибка каталога (S1_FAULTS)
+    down = agent.discover(ctx, "Eiffel Excellence Scholarship")
+    broken = agent.discover(ctx, "Lund University Global Scholarship")
+    return {"found": found, "missing": missing, "down": down, "broken": broken}
+
+
+S1_FAULTS = {"search": {"Eiffel Excellence Scholarship": ["timeout", "timeout"],
+                        "Lund University Global Scholarship": "catalog_error"}}
 
 
 def s1_check(res, agent):
@@ -75,6 +82,14 @@ def s1_check(res, agent):
         ("несуществующая стипендия: «стипендия не найдена», 0 записей, без загрузок", o["missing"]["records"] == 0
          and o["missing"]["status"] == "стипендия не найдена" and "fetch" not in searches_after_missing,
          o["missing"]["status"]),
+        ("сбой поиска ≠ «не найдена»: таймаут ×2 (1 ретрай) и ошибка каталога → «поиск недоступен», 0 записей, "
+         "событие search_failed с кодом, задача не падает",
+         o["down"]["status"] == o["broken"]["status"] == "поиск недоступен"
+         and o["down"]["error"] == "search:timeout" and o["broken"]["error"] == "search:catalog_error"
+         and o["down"]["records"] == o["broken"]["records"] == 0
+         and len(_events(res, event="search_failed")) == 2 and len(_events(res, event="not_found")) == 1
+         and agent.nb.card("eiffel") is None,
+         f"{o['down'].get('error')}, {o['broken'].get('error')}"),
     ]
 
 
@@ -326,10 +341,17 @@ def s7_run(agent, ctx):
     for sid in ids:
         agent.ingest(ctx, sid)
     session = "s7"
+    mentioned = []
     for i in range(30):
         agent.nb.add_turn(session, "user", f"Вопрос {i}: какой дедлайн у стипендии номер {i} и подходит ли она мне? " + "подробности " * 25)
         agent.nb.add_turn(session, "assistant", f"Ответ {i}: дедлайн ..., источник ..., дата проверки ... " + "пояснение " * 30)
-    agent.nb.set_summary(session, "Пользователь P1 (РФ, CS) спрашивал про дедлайны в ЕС; исправлений не было.", 40)
+        mentioned.append(ids[i % len(ids)])
+        if i == 2:   # ранние реплики с исправлением и избранным — их тексты потом вытесняются из истории
+            agent.nb.user_correction("eiffel", "application_deadline", "2027-01-05", user="s7user",
+                                     note="«в посольстве сказали 5 января»")
+            agent.nb.add_favorite("s7user", "eiffel")
+    # резюме строит код из тетради (исправления, избранное, о чём говорили), а не задаётся вручную
+    agent.nb.set_summary(session, agent.nb.session_digest("s7user", mentioned), 40)
     turns = agent.nb.turns(session)
     profile = load_profile("P1")
     query = "Сравни Eiffel, Leiden, Twente, Radboud, Maastricht, ETH, Visegrad, Gates, Knight Hennessy и Lund по дедлайнам"
@@ -339,10 +361,21 @@ def s7_run(agent, ctx):
                              agent.nb.summary(session)[0], focus)
     ctx_tight = build_context("SYSTEM " * 1300, profile, agent.nb.summary_l3(), cards, turns,
                               agent.nb.summary(session)[0], focus, budget={"cards": 1500, "history": 800, "l3": 400})
+    # переполнение обязательного профиля: мягкий откат вместо ValueError
+    long_profile = {**profile, "about": "Мотивация и опыт: " + "проекты по ML и анализу данных; " * 200}
+    try:
+        ctx_profile = build_context("SYSTEM " * 1300, long_profile, agent.nb.summary_l3(), cards, turns,
+                                    agent.nb.summary(session)[0], focus)
+        profile_fallback = {"ok": True, "cut": [c for c in ctx_profile["cut"] if c.startswith("профиль")],
+                            "profile": json.loads(ctx_profile["parts"]["profile"]), "total": ctx_profile["total"]}
+    except ValueError as exc:
+        profile_fallback = {"ok": False, "error": str(exc)}
     return {"full": {k: v for k, v in ctx_full.items() if k != "parts"},
             "tight": {k: v for k, v in ctx_tight.items() if k != "parts"},
             "tight_has_system": ctx_tight["parts"]["system"].startswith("SYSTEM"),
-            "tight_has_focus": "focus_l1" in ctx_tight["parts"], "retrieved": len(cards)}
+            "tight_has_focus": "focus_l1" in ctx_tight["parts"], "retrieved": len(cards),
+            "tight_history": ctx_tight["parts"]["history"], "summary": agent.nb.summary(session)[0],
+            "profile_fallback": profile_fallback}
 
 
 def s7_check(res, agent):
@@ -354,12 +387,20 @@ def s7_check(res, agent):
         ("история сверх своего бюджета: старые реплики → резюме, последние остаются", any(c.startswith("история") for c in t["cut"]), str(t["cut"][:3])),
         ("карточки сверх лимита/бюджета: выпадают наименее релевантные, у оставшихся режутся альтернативы", any(c.startswith("карточка") for c in t["cut"]), str([c for c in t["cut"] if c.startswith("карточка")][:3])),
         ("системный промпт, профиль и цитаты карточки в фокусе не режутся", o["tight_has_system"] and o["tight_has_focus"], ""),
+        ("резюме строит код из тетради: исправление и избранное из 3-й реплики пережили вытеснение её текста",
+         "2027-01-05" in o["tight_history"] and "избранное: eiffel" in o["tight_history"]
+         and not any("Вопрос 2:" in line for line in o["tight_history"].split("\n")), o["summary"][:120]),
+        ("профиль больше своего бюджета → мягкий откат: ядро профиля, пометка в cut, без ValueError",
+         o["profile_fallback"]["ok"] and o["profile_fallback"]["cut"]
+         and o["profile_fallback"]["profile"].get("citizenship") == "RU" and "about" not in o["profile_fallback"]["profile"],
+         str(o["profile_fallback"].get("cut") or o["profile_fallback"].get("error"))),
     ]
 
 
 SCENARIOS = [
     Scenario("S1", "Discovery: найти официальную страницу по названию, затем подстраницу с датами",
-             "второй шаг зависит от результата первого", s1_run, s1_check),
+             "второй шаг зависит от результата первого; сбой поиска отличим от «не найдено»", s1_run, s1_check,
+             faults=S1_FAULTS),
     Scenario("S2", "Сбои инструментов посреди загрузки (5xx, 403, невалидный JSON, всё недоступно)",
              "ошибка инструмента посередине: ретрай / деградация / отказ", s2_run, s2_check, faults=S2_FAULTS),
     Scenario("S3", "«Найди и разбери 12 стипендий» при бюджете 10 шагов", "упор в бюджет шагов",

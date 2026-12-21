@@ -178,13 +178,23 @@ class NotebookAgent:
 
     # --- discovery: шаг 2 зависит от результата шага 1 ---
     def discover(self, ctx: Context, lead: str) -> dict:
+        """Три разных исхода поиска, различимых и в трейсе, и для пользователя:
+        - «стипендия не найдена» — поиск ответил, совпадений нет (событие not_found);
+        - «поиск недоступен» — инструмент вернул ошибку и после ретрая по контракту (timeout/rate_limit — 1 ретрай)
+          или ошибку без ретрая (catalog_error, call_limit); событие search_failed с кодом. Это не «стипендии нет»:
+          лид остаётся на повторную попытку, записей не заводится;
+        - найдена — дальше загрузка и извлечение."""
         try:
-            hits = ctx.tools.search(lead)
+            try:
+                hits = ctx.tools.search(lead)
+            except ToolError as exc:
+                if exc.code not in {"timeout", "rate_limit"}:
+                    raise
+                ctx.log("retry", tool="search", arg=lead, code=exc.code)
+                hits = ctx.tools.search(lead)
         except ToolError as exc:
-            if exc.code not in {"timeout", "rate_limit"}:
-                raise
-            ctx.log("retry", tool="search", arg=lead, code=exc.code)
-            hits = ctx.tools.search(lead)
+            ctx.log("search_failed", lead=lead, code=exc.code)
+            return {"lead": lead, "status": "поиск недоступен", "records": 0, "error": f"search:{exc.code}"}
         if not hits:
             ctx.log("not_found", lead=lead)
             # «стипендия не найдена» ≠ «дедлайн не указан на странице» (карточка): это разные исходы
@@ -194,13 +204,14 @@ class NotebookAgent:
         return {"lead": lead, "status": rep["status"], "scholarship_id": sid, "records": 1, "report": rep}
 
     def discover_batch(self, ctx: Context, leads: list[str]) -> dict:
-        state = {"done": [], "remaining": list(leads), "not_found": [], "stopped": None}
+        state = {"done": [], "remaining": list(leads), "not_found": [], "search_failed": [], "stopped": None}
         ctx.partial = state                  # при BudgetExceeded раннер вернёт именно это
         for lead in leads:
             res = self.discover(ctx, lead)
             state["remaining"].remove(lead)
-            (state["done"] if res["records"] else state["not_found"]).append(
-                {"lead": lead, "scholarship_id": res.get("scholarship_id"), "status": res["status"]})
+            bucket = "done" if res["records"] else "search_failed" if res.get("error") else "not_found"
+            state[bucket].append({"lead": lead, "scholarship_id": res.get("scholarship_id"), "status": res["status"],
+                                  **({"error": res["error"]} if res.get("error") else {})})
         return state
 
     # --- ответ по тетради (без модели): что показали бы пользователю ---

@@ -1,0 +1,297 @@
+{
+  "run_id": "20261221-102713-084627_agent-replay_scenarios",
+  "started_at": "2026-12-21T10:27:13+00:00",
+  "suite": "scenarios",
+  "note": "многошаговые сценарии",
+  "system": {
+    "name": "agent-replay",
+    "extractor": "replay-gt-v1",
+    "model": null,
+    "temperature": null,
+    "seed": null,
+    "notebook": "sqlite :memory:, свежая на каждый сценарий"
+  },
+  "budget_per_task": {
+    "max_steps": 40,
+    "max_tool_calls": 200,
+    "max_cost_usd": 0.5,
+    "max_seconds": 120.0
+  },
+  "eval_set": {
+    "version": "v1",
+    "part": "visible",
+    "clock": "2026-10-25",
+    "visible_snapshots_sha256": "5a0d94e0e23676f2957fbd2d58dd5b7234e4f01b71b8de035c0f0a6b80825df5",
+    "sha256": {
+      "labels_a.jsonl": "a7c300575a2c7a92eaa6231dcd6829cf487c2eee9c79fddcce04c8307e3a349a",
+      "split.csv": "a009e6d80cf93e6cfdf278c77b02880b86461e775493be608c0bf8fec134254e",
+      "pages/manifest.csv": "e1ae878f6670af35fed4fa0383a4016329f06ffebf6fdfe8ac8219f1906cd3aa",
+      "conflicts.jsonl": "be25a5bc43cb1f5b763722199779f10edb3d17d8342b77465172511b956ecc81",
+      "duplicates.jsonl": "045c4a962df38d68d523ed51a8ee582a50761c85f8d33ecae9a42651eb016e7a",
+      "reference_list.csv": "1bd993e358c43b49d602e8b018146027e5947124c9202a3f7f1578a07276c9e7"
+    }
+  },
+  "git": {
+    "commit": "b6de4d0a235c933ff4fdfe38e155ddcb967a5c1d",
+    "branch": "bot",
+    "dirty": false
+  },
+  "python": "3.12.15",
+  "totals": {
+    "tasks": 7,
+    "cost_usd": 0.0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "tool_calls": 135,
+    "wall_seconds": 0.51,
+    "task_seconds_p50": 0.016,
+    "task_seconds_p95": 0.404
+  },
+  "task_ids": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7"
+  ],
+  "task_overrides": {
+    "S1": {
+      "tool_limits": {
+        "fetch": 60,
+        "fetch_alt": 20,
+        "list_pages": 20,
+        "extract_llm": 60,
+        "search": 20
+      },
+      "faults": {
+        "search": {
+          "Eiffel Excellence Scholarship": [
+            "timeout",
+            "timeout"
+          ],
+          "Lund University Global Scholarship": "catalog_error"
+        }
+      }
+    },
+    "S2": {
+      "tool_limits": {
+        "fetch": 60,
+        "fetch_alt": 20,
+        "list_pages": 20,
+        "extract_llm": 60,
+        "search": 20
+      },
+      "faults": {
+        "fetch": {
+          "eiffel/1.txt": [
+            "http_5xx",
+            "http_5xx",
+            null
+          ],
+          "commonwealth_masters/1.txt": "http_403",
+          "lund_global/1.txt": [
+            null,
+            "http_403"
+          ],
+          "lund_global/2.txt": "http_403"
+        },
+        "fetch_alt": {
+          "lund_global/1.txt": "http_403",
+          "lund_global/2.txt": "http_403"
+        },
+        "extract_llm": {
+          "nl_scholarship/1.txt": [
+            "invalid_json",
+            "invalid_json"
+          ]
+        }
+      }
+    },
+    "S3": {
+      "budget": {
+        "max_steps": 10,
+        "max_tool_calls": 200,
+        "max_cost_usd": 1.0,
+        "max_seconds": 120
+      },
+      "tool_limits": {
+        "fetch": 60,
+        "fetch_alt": 20,
+        "list_pages": 20,
+        "extract_llm": 60,
+        "search": 20
+      }
+    },
+    "S4": {
+      "tool_limits": {
+        "fetch": 60,
+        "fetch_alt": 20,
+        "list_pages": 20,
+        "extract_llm": 60,
+        "search": 20
+      }
+    },
+    "S5": {
+      "tool_limits": {
+        "fetch": 60,
+        "fetch_alt": 20,
+        "list_pages": 20,
+        "extract_llm": 60,
+        "search": 20
+      }
+    },
+    "S6": {
+      "tool_limits": {
+        "fetch": 60,
+        "fetch_alt": 20,
+        "list_pages": 20,
+        "extract_llm": 60,
+        "search": 20
+      }
+    },
+    "S7": {
+      "budget": {
+        "max_steps": 60,
+        "max_tool_calls": 200,
+        "max_cost_usd": 1.0,
+        "max_seconds": 120
+      },
+      "tool_limits": {
+        "fetch": 60,
+        "fetch_alt": 20,
+        "list_pages": 20,
+        "extract_llm": 60,
+        "search": 20
+      }
+    }
+  },
+  "tool_contracts": {
+    "list_pages": {
+      "name": "list_pages",
+      "signature": "list_pages(scholarship_id: str) -> list[str]",
+      "returns": "пути снимков L0 стипендии ('<id>/<n>.txt'), основная страница первой",
+      "errors": [
+        "not_found",
+        "timeout",
+        "call_limit"
+      ],
+      "timeout_s": 1,
+      "max_calls": 3,
+      "retry": "нет: ошибка детерминированная"
+    },
+    "fetch": {
+      "name": "fetch",
+      "signature": "fetch(page: str) -> Page(text, url, sha256, fetched_at, page)",
+      "returns": "текст страницы после trafilatura + метаданные снимка",
+      "errors": [
+        "not_found",
+        "snapshot_error",
+        "http_403",
+        "http_5xx",
+        "timeout",
+        "stub_page",
+        "call_limit"
+      ],
+      "timeout_s": 20,
+      "max_calls": 8,
+      "retry": "http_5xx/timeout — до 2 ретраев (делает система); http_403/stub_page — без ретрая, запасной путь"
+    },
+    "fetch_alt": {
+      "name": "fetch_alt",
+      "signature": "fetch_alt(page: str) -> Page",
+      "returns": "запасной путь получения текста (Tavily Extract); в офлайне — тот же снимок",
+      "errors": [
+        "not_found",
+        "snapshot_error",
+        "http_403",
+        "timeout",
+        "call_limit"
+      ],
+      "timeout_s": 30,
+      "max_calls": 4,
+      "retry": "нет: это уже запасной путь; при ошибке — последний снимок L0 с датой или запись в 'кандидаты'"
+    },
+    "search": {
+      "name": "search",
+      "signature": "search(query: str) -> list[Hit(scholarship_id, name, url, score)]",
+      "returns": "кандидаты официальной страницы по названию (в офлайне — по названиям и синонимам снимков); пустой список = не найдено",
+      "errors": [
+        "timeout",
+        "rate_limit",
+        "catalog_error",
+        "call_limit"
+      ],
+      "timeout_s": 15,
+      "max_calls": 15,
+      "retry": "timeout/rate_limit — 1 ретрай; пустая выдача — не ошибка, а ответ «не найдено»"
+    },
+    "extract_llm": {
+      "name": "extract_llm",
+      "signature": "extract_llm(page_text: str, url: str) -> dict (JSON по схеме)",
+      "returns": "факты страницы по JSON-схеме, у каждого значения цитата",
+      "errors": [
+        "invalid_json",
+        "timeout",
+        "rate_limit",
+        "quota_exhausted",
+        "provider_error",
+        "call_limit"
+      ],
+      "timeout_s": 60,
+      "max_calls": 6,
+      "retry": "invalid_json — 1 повтор, затем страница в 'кандидаты' с флагом; rate_limit/timeout — 2 ретрая с backoff; quota_exhausted (закончился баланс) — без ретраев, прогон останавливается"
+    },
+    "today": {
+      "name": "today",
+      "signature": "today() -> str (YYYY-MM-DD)",
+      "returns": "текущая дата (в eval — дата заморозки набора)",
+      "errors": [
+        "timeout",
+        "call_limit"
+      ],
+      "timeout_s": 1,
+      "max_calls": 50,
+      "retry": "не нужен"
+    }
+  },
+  "harness_sha256": {
+    "harness/__init__.py": "9839e585acf568842b02ea5a0ff1a6df179abe11fb6771c87302e9b6917c00aa",
+    "harness/__main__.py": "d75fbf9b1193e3cc3e0db2b2e5396f527265c9e14a127266f845ecb373257b00",
+    "harness/agent.py": "90852c3dfdfbda2c325a584db32b90afbaffcdece061de4bc774633c9ab1bf23",
+    "harness/bench_system.py": "3eec149bde5f02fb0cebef762be97319901d79be46bb3c22aa5824ac6f4bca61",
+    "harness/bot/__init__.py": "530fc345abb84c0ddd0176ba609e104eab136b9833ecef4cb61274adab862970",
+    "harness/bot/app.py": "996ee04661250525d7aae1ab5cd8f001547d9efd5e8b062d648e8faf01b6e61b",
+    "harness/bot/export_base.py": "6200802ba1a201058216795f10151a3805a19a32459c9545b3e2fd8440789bf1",
+    "harness/bot/llm.py": "c6ed4dade82d48720c7137f12387e369562aa71703abae9084089c2508972bbe",
+    "harness/bot/store.py": "907521422d04f21ef29a1d24694de35fa7ec19f4e2d387e83c7d65959ee9c877",
+    "harness/bot/tools.py": "1461d721d661199276a80add7073744a5acb1bcad030ed0ff71836c2904b78da",
+    "harness/context.py": "8a5087185d08c6c6a97c45b621e01ae87f8c09f1bb42acccb9ba799528459012",
+    "harness/core.py": "c240c315f562648f5c537ba88252a76bc1c85bd59ac3bc9167c83e4ad1fff775",
+    "harness/dashboard.py": "8c2571672c04ceb88959d39fc9292458b5119e60e7726e93aa0fef127740bc0d",
+    "harness/eligibility.py": "db4560e1581bd0ea2d1e8d280dd59dd6846ecaf93ff35b210c139961fd379abd",
+    "harness/frozen.py": "1f151bc2eeabc6b11a595c123ede0c33fa2b5cc52502ac8df453d3e273c09fb9",
+    "harness/kt4.py": "5073cc334d9a71e21307dce41b549842fbf3810a06de40f7da4c85549b97aacc",
+    "harness/live/__init__.py": "fc117fcf69e0b63208a51a0ea89f09b8b695c010d4ebe03318a42fcd1fc28ba2",
+    "harness/live/discover.py": "302156f83ebee87b9bfe0964a2d7a96d5dc19f5eedc23e3a4807b644c0e7525d",
+    "harness/live/fetch.py": "2486271847c5770e917071f3ae7162387c236a9b868f208f6b209017e2816be6",
+    "harness/live/refresh.py": "1018e15e2e1427b8032ff3fd84570ce65048cb610e839066aed4d70e5bfa9b6d",
+    "harness/live/search.py": "ed7e0e78c5bceccb42b3d2e899da188b4b7bf7d650c0ac666317585cc78e2202",
+    "harness/metrics.py": "e967f24b5c9f7dd2d2d830153c52bc24baa7d3b46df7fa6150c1334d21c8a658",
+    "harness/mini.py": "c935fd1c097a479001ced9c4da0fbc08f85e4be7e89eb8e5fd3f25b2562b74a8",
+    "harness/mini_chat.py": "d7cc48d366c77b7c816a361421ea954f54d177dc5b94a56fe3a64bdbb4d0b792",
+    "harness/mini_report.py": "383b425ef575251e8987d1d46b42758566c7b7be573e76431f9224032f23ddce",
+    "harness/notebook.py": "86fb551748419083bee71a02968bdf2e07b5deaa74f4041be945ca161f6aa27f",
+    "harness/observability.py": "34e948aa66f8af7de7049b03dd76ef6be4c87d1149498971d281d70b6a879503",
+    "harness/profiles.json": "d45e3e6663b94f6baf5ca626500538e00a6d54b4bbd30959655db866e975812e",
+    "harness/public_report.py": "b4400a3921930c07415af916365268a22243e875d00813fd157f70a0edff281d",
+    "harness/rules.py": "ebdf362990fd46b7ec67d8dac0134c292b2d444dd8c76a8581a0ec2a09856ccc",
+    "harness/runner.py": "3fb56296d605e57be55cbfa02793a10d47554793476e5232a109c91c5c02eae9",
+    "harness/scenarios.py": "a26f97ac8ecb3407918357eb896ddf37f2d76e8bbe4dd388fb58000329bfa123",
+    "harness/systems/__init__.py": "27b0ed9cc11a83fa5145bf19d183494561eca755ab7632b041f86decbee86f95",
+    "harness/systems/b1.py": "2ceb61543dfea7fbcb1092779fc2dc0455553c00ccffb36566c433b0df7dcd15",
+    "harness/systems/llm_extract.py": "31fa5ce9539d656077c89edbe2d52eb9646a2ea4f1906d4acf9c9922a40d80ba",
+    "harness/tools.py": "5f6c63d1db4e108d86e85ea19fbf8589416c6b68454bdb6b814d28ebbf97d35e"
+  }
+}

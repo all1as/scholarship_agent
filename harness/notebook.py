@@ -269,6 +269,24 @@ class Notebook:
         return [r["scholarship_id"] for r in self.db.execute(
             "SELECT scholarship_id FROM user_lists WHERE user_id=? ORDER BY added_at, scholarship_id", (user,))]
 
+    def session_digest(self, user: str, mentioned: list[str] | None = None, limit: int = 20) -> str:
+        """Резюме старых реплик строится кодом из состояния тетради, а не задаётся руками (замечание к КТ4 по S7).
+        Суть диалога, которая должна пережить вытеснение старых реплик, уже лежит в тетради: активные исправления
+        пользователя, избранное, стипендии, о которых шла речь. Модель для этого не вызывается: резюме воспроизводимо
+        и не может «потерять» исправление."""
+        rows = self.db.execute(
+            "SELECT scholarship_id, field, value, checked_at FROM l1_facts WHERE source_type='user' AND source_url=?"
+            " AND status='active' ORDER BY id", (f"user:{user}",)).fetchall()
+        lines = [f"исправление пользователя ({r['checked_at']}): {r['scholarship_id']} {r['field']} = {json.loads(r['value'])}"
+                 for r in rows[-limit:]]
+        fav = self.favorites(user)
+        if fav:
+            lines.append("избранное: " + ", ".join(fav[:limit]))
+        seen = list(dict.fromkeys(mentioned or []))
+        if seen:
+            lines.append("обсуждали: " + ", ".join(seen[-limit:]))
+        return "; ".join(lines)
+
 
 # ---------- политика противоречий ----------
 
