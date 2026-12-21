@@ -70,7 +70,11 @@ def view(store: Store, user: str, sid: str, *, full: bool = False) -> dict:
                         "scope_detail": w.get("scope_detail"), "source": w.get("source_type"),
                         "checked_at": w.get("checked_at")} if w else {"status": dl["status"]},
            "amount": _short_amount(am), "eligibility_for_profile": elig, "needs_check": check, "check_items": items}
-    info = deadline_info(out, store.today)
+    if item.get("withdrawn"):                            # снята из базы, но осталась у пользователя в избранном/задачах
+        out["withdrawn"] = item["withdrawn"]
+        info = {"text": "запись снята из базы: " + item["withdrawn"], "remind": False}
+    else:
+        info = deadline_info(out, store.today)
     out["deadline"]["human"] = info["text"]              # модель и кнопки берут формулировку отсюда, а не из сырой даты
     out["deadline"]["can_remind"] = info["remind"]
     if full:
@@ -137,6 +141,8 @@ def search_scholarships(store: Store, user: str, country: str | None = None, reg
     today = store.today
     rows = []
     for sid, item in store.base.items():
+        if item.get("withdrawn"):
+            continue
         if countries and item["country"] not in countries:
             continue
         if text and text.lower() not in item["name"].lower():
@@ -172,7 +178,7 @@ def favorites(store: Store, user: str, action: str = "list", id: str | None = No
 def upcoming_deadlines(store: Store, user: str, days: int = 60, only_favorites: bool = False) -> dict:
     """Только точные даты в будущем (то, о чём можно напомнить); срок с точностью до месяца — отдельным списком,
     чтобы не выдавать «через N дн.», посчитанное от 1-го числа."""
-    ids = store.nb.favorites(user) if only_favorites else list(store.base)
+    ids = store.nb.favorites(user) if only_favorites else [i for i, v in store.base.items() if not v.get("withdrawn")]
     rows, months = [], []
     month_now, month_end = store.today[:7], (date.fromisoformat(store.today).toordinal() + days)
     for sid in ids:

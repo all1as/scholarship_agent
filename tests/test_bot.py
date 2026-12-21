@@ -117,6 +117,19 @@ class BotToolsTest(unittest.TestCase):
             s2.db.close()
             self.s = Store(Path(self.dir.name) / "bot.sqlite", path, today="2026-12-20")
 
+    def test_withdrawn_record(self):
+        """Снятая запись: не ищется и не попадает в сроки, но в избранном открывается с причиной и без напоминаний."""
+        T.favorites(self.s, "u1", "add", "alpha")
+        self.s.base["alpha"]["withdrawn"] = "не официальная страница"
+        try:
+            self.assertNotIn("alpha", [r["id"] for r in T.search_scholarships(self.s, "u1")["items"]])
+            v = T.view(self.s, "u1", "alpha")
+            self.assertEqual(v["withdrawn"], "не официальная страница")
+            self.assertFalse(v["deadline"]["can_remind"])
+            self.assertNotIn("alpha", [r["id"] for r in T.upcoming_deadlines(self.s, "u1", days=400)["items"]])
+        finally:
+            del self.s.base["alpha"]["withdrawn"]
+
     def test_upcoming(self):
         T.favorites(self.s, "u1", "add", "alpha")
         res = T.upcoming_deadlines(self.s, "u1", days=30, only_favorites=True)
