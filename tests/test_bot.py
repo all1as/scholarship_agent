@@ -239,3 +239,72 @@ class MentionedTest(unittest.TestCase):
         self.assertEqual(mentioned(NS(base=base), reply), ["daad_stem"])
         a, b = labels([base["daad_stem"]["name"], base["daad_all"]["name"]])
         self.assertNotEqual(a, b)
+
+
+class SmallFixesTest(unittest.TestCase):
+    def test_month_only_deadline_in_current_month_is_not_past(self):
+        """Срок «декабрь 2026» 21 декабря ещё впереди: поиск его не прячет (как /deadlines)."""
+        doc = json.loads(json.dumps(BASE))
+        doc["scholarships"]["alpha"]["application_deadlines"][0].update(date="2026-12", quote="Deadline: December 2026")
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "base.json"
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            s = Store(Path(d) / "bot.sqlite", path, today="2026-12-21")
+            try:
+                self.assertIn("alpha", [r["id"] for r in T.search_scholarships(s, "u1")["items"]])
+                s.set_today("2027-01-02")
+                self.assertNotIn("alpha", [r["id"] for r in T.search_scholarships(s, "u1")["items"]])
+            finally:
+                s.db.close()
+
+    def test_today_follows_bot_timezone(self):
+        """«Сегодня» — по часовому поясу бота, а не сервера."""
+        from datetime import datetime
+        from harness.bot import app
+        self.assertEqual(app.today_local(), datetime.now(app.TZ).date().isoformat())
+
+    def test_bad_date_keeps_waiting_for_date(self):
+        """Опечатка в дате: подсказка без несуществующей кнопки, ожидание даты не сбрасывается."""
+        from harness.bot import app
+        sent = []
+
+        class Msg:
+            async def reply_text(self, t, **kw):
+                sent.append(t)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "base.json"
+            path.write_text(json.dumps(BASE), encoding="utf-8")
+            s = Store(Path(d) / "bot.sqlite", path, today="2026-12-21")
+            try:
+                cid = s.add_check("u1", "alpha", "сверить дедлайн", "https://example.org", "", kind="deadline_verify")
+                ctx = NS(user_data={"fixing": cid})
+                asyncio.run(app.handle_fix(NS(message=Msg()), ctx, s, "u1", "15 марта"))
+                self.assertEqual(ctx.user_data.get("fixing"), cid)
+                self.assertNotIn("Неверно", sent[-1])
+                self.assertIn("ДД.ММ.ГГГГ", sent[-1])
+            finally:
+                s.db.close()
+
+
+class EnvFileTest(unittest.TestCase):
+    def test_settings_from_env_file_apply(self):
+        """Настройки, которые модули берут при загрузке, приходят из .env (раньше .env читался только в main())."""
+        import os
+        import subprocess
+        import sys
+        with tempfile.TemporaryDirectory() as d:
+            env_file = Path(d) / ".env"
+            env_file.write_text("BOT_TZ=Asia/Tokyo\nBOT_MODEL=xxx\nBOT_REASONING=low\nBOT_USER_DAILY_USD=9\n"
+                                "BOT_DAILY_USD=11\nBOT_TRACE_LOG=data/t.jsonl\n", encoding="utf-8")
+            env = {k: v for k, v in os.environ.items() if not k.startswith("BOT_")}
+            env["BOT_ENV_FILE"] = str(env_file)
+            code = ("from harness.bot import app, llm; print(app.TZ.key, app.USER_DAILY_USD, app.DAILY_USD, "
+                    "llm.MODEL, llm.REASONING, llm.TRACE_LOG.name)")
+            out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True,
+                                 cwd=Path(__file__).resolve().parents[1], timeout=120)
+            self.assertEqual(out.stdout.split(), ["Asia/Tokyo", "9.0", "11.0", "xxx", "low", "t.jsonl"], out.stderr[-500:])
+            # переменная окружения важнее .env
+            env["BOT_MODEL"] = "from-env"
+            out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True,
+                                 cwd=Path(__file__).resolve().parents[1], timeout=120)
+            self.assertEqual(out.stdout.split()[3], "from-env", out.stderr[-500:])

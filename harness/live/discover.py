@@ -37,6 +37,7 @@ BASE = ROOT / "data" / "bot_base.json"
 OUT = ROOT / "data" / "live"
 LEAD_MODEL = "gpt-6-luna"
 FACT_MODEL = "gpt-6.1-terra"
+load_dotenv(ROOT / ".env")              # до чтения настроек модуля
 MAX_LEADS = int(__import__("os").getenv("DISCOVER_MAX_LEADS", "400"))
 
 PROFILE_SEARCH = {
