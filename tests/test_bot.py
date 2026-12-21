@@ -239,3 +239,48 @@ class MentionedTest(unittest.TestCase):
         self.assertEqual(mentioned(NS(base=base), reply), ["daad_stem"])
         a, b = labels([base["daad_stem"]["name"], base["daad_all"]["name"]])
         self.assertNotEqual(a, b)
+
+
+class SmallFixesTest(unittest.TestCase):
+    def test_month_only_deadline_in_current_month_is_not_past(self):
+        """Срок «декабрь 2026» 21 декабря ещё впереди: поиск его не прячет (как /deadlines)."""
+        doc = json.loads(json.dumps(BASE))
+        doc["scholarships"]["alpha"]["application_deadlines"][0].update(date="2026-12", quote="Deadline: December 2026")
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "base.json"
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            s = Store(Path(d) / "bot.sqlite", path, today="2026-12-21")
+            try:
+                self.assertIn("alpha", [r["id"] for r in T.search_scholarships(s, "u1")["items"]])
+                s.set_today("2027-01-02")
+                self.assertNotIn("alpha", [r["id"] for r in T.search_scholarships(s, "u1")["items"]])
+            finally:
+                s.db.close()
+
+    def test_today_follows_bot_timezone(self):
+        """«Сегодня» — по часовому поясу бота, а не сервера."""
+        from datetime import datetime
+        from harness.bot import app
+        self.assertEqual(app.today_local(), datetime.now(app.TZ).date().isoformat())
+
+    def test_bad_date_keeps_waiting_for_date(self):
+        """Опечатка в дате: подсказка без несуществующей кнопки, ожидание даты не сбрасывается."""
+        from harness.bot import app
+        sent = []
+
+        class Msg:
+            async def reply_text(self, t, **kw):
+                sent.append(t)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "base.json"
+            path.write_text(json.dumps(BASE), encoding="utf-8")
+            s = Store(Path(d) / "bot.sqlite", path, today="2026-12-21")
+            try:
+                cid = s.add_check("u1", "alpha", "сверить дедлайн", "https://example.org", "", kind="deadline_verify")
+                ctx = NS(user_data={"fixing": cid})
+                asyncio.run(app.handle_fix(NS(message=Msg()), ctx, s, "u1", "15 марта"))
+                self.assertEqual(ctx.user_data.get("fixing"), cid)
+                self.assertNotIn("Неверно", sent[-1])
+                self.assertIn("ДД.ММ.ГГГГ", sent[-1])
+            finally:
+                s.db.close()

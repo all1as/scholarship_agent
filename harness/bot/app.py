@@ -13,7 +13,7 @@ import logging
 import os
 import re
 import time
-from datetime import date, time as dtime
+from datetime import datetime, time as dtime
 from zoneinfo import ZoneInfo
 
 from dotenv import load_dotenv
@@ -49,9 +49,15 @@ def uid(update: Update) -> str:
     return str(update.effective_user.id)
 
 
+def today_local() -> str:
+    """«Сегодня» в часовом поясе бота (BOT_TZ, по умолчанию Москва) — тот же, по которому идут напоминания:
+    на сервере в UTC с 00:00 до 03:00 по Москве иначе считались бы дни от вчерашней даты."""
+    return datetime.now(TZ).date().isoformat()
+
+
 def store(ctx: ContextTypes.DEFAULT_TYPE) -> Store:
     s: Store = ctx.application.bot_data["store"]
-    today = date.today().isoformat()
+    today = today_local()
     if s.today != today:
         s.set_today(today)
     return s
@@ -393,9 +399,13 @@ def labels(names: list[str], n: int = 22) -> list[str]:
 async def handle_fix(update: Update, ctx, s: Store, user: str, text: str) -> None:
     cid = ctx.user_data.pop("fixing")
     c = s.check(cid, user)
+    if not c:
+        await update.message.reply_text("Эта задача уже закрыта. Открытые задачи — /checks.")
+        return
     m = DATE_RX.search(text)
-    if not c or not m:
-        await update.message.reply_text("Не понял дату. Нажмите «✏️ Неверно» ещё раз и напишите ДД.ММ.ГГГГ.")
+    if not m:
+        ctx.user_data["fixing"] = cid                   # ждём дату дальше: кнопку нажимать заново не нужно
+        await update.message.reply_text("Не понял дату. Напишите её в виде ДД.ММ.ГГГГ, например 15.03.2027.")
         return
     value = f"{m[3]}-{int(m[2]):02d}-{int(m[1]):02d}"
     res = T.correct_fact(s, user, c["scholarship_id"], "deadline", value, note=text[:200])
@@ -462,11 +472,13 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s", handlers=handlers)
     logging.getLogger("httpx").setLevel(logging.WARNING)        # не логировать URL с токеном бота
     from openai import AsyncOpenAI
-    s = Store(ROOT / os.getenv("BOT_DB", "data/bot.sqlite"), ROOT / os.getenv("BOT_BASE", "data/bot_base.json"))
+    s = Store(ROOT / os.getenv("BOT_DB", "data/bot.sqlite"), ROOT / os.getenv("BOT_BASE", "data/bot_base.json"),
+              today=today_local())
     # таймауты с запасом: короткий сбой сети до api.telegram.org не должен ронять запуск и опрос
     app = (Application.builder().token(os.environ["TELEGRAM_BOT_TOKEN"]).post_init(post_init)
            .connect_timeout(30).read_timeout(30).write_timeout(30).pool_timeout(30)
-           .get_updates_connect_timeout(30).get_updates_read_timeout(60).build())
+           .get_updates_connect_timeout(30).get_updates_read_timeout(60)
+           .concurrent_updates(int(os.getenv("BOT_CONCURRENCY", "16"))).build())
     app.bot_data.update(store=s, llm=AsyncOpenAI(timeout=60, max_retries=2))
     for name, fn in (("start", cmd_start), ("help", cmd_help), ("profile", cmd_profile), ("favorites", cmd_favorites),
                      ("deadlines", cmd_deadlines), ("checks", cmd_checks), ("forget", cmd_forget)):

@@ -131,6 +131,11 @@ def _deadline_key(v: dict) -> str:
     return (resolve_date(d, v["deadline"].get("cycle") or TARGET_CYCLE) or "9999") if d else "9999"
 
 
+def _is_past(key: str, today: str) -> bool:
+    """Срок прошёл? «2026-12» (известен только месяц) сравнивается с месяцем, а не с днём: в декабре он ещё впереди."""
+    return key[:7] < today[:7] if len(key) == 7 else key < today
+
+
 def search_scholarships(store: Store, user: str, country: str | None = None, region: str | None = None,
                         text: str | None = None, upcoming_only: bool = True, include_ineligible: bool = False,
                         limit: int = 8) -> dict:
@@ -152,7 +157,7 @@ def search_scholarships(store: Store, user: str, country: str | None = None, reg
         v = view(store, user, sid)
         if not include_ineligible and v["eligibility_for_profile"] in ("ineligible", "ineligible_by_user"):
             continue
-        if upcoming_only and _deadline_key(v) < today:
+        if upcoming_only and _is_past(_deadline_key(v), today):
             continue
         rows.append(v)
     rows.sort(key=_deadline_key)
