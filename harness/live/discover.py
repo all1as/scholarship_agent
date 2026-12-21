@@ -526,6 +526,43 @@ def profile_filter(day: str) -> dict:
     return {p: {"kept": len(v["kept"]), "dropped": len(v["dropped"])} for p, v in out.items()} | {"cost_usd": round(usage.usd, 4)}
 
 
+def filter_base(prof: str = "P1") -> dict:
+    """Фильтр профиля по всей базе (не только по выдаче discovery): отметка «закрыто для граждан РФ» с цитатой
+    для каждой активной записи, у которой её ещё нет. Гражданство от профиля не зависит; направление — для prof."""
+    load_dotenv(ROOT / ".env")
+    from openai import OpenAI
+    client, usage = OpenAI(timeout=60, max_retries=2), Usage()
+    doc = json.loads(BASE.read_text(encoding="utf-8"))
+    dirs = sorted([d for d in OUT.iterdir() if d.is_dir() and ((d / "pages").exists() or (d / "discovery_pages").exists())], reverse=True)
+    todo = [sid for sid, v in doc["scholarships"].items() if not v.get("withdrawn") and "profile_check" not in v]
+
+    def fit(sid):
+        v = doc["scholarships"][sid]
+        texts = record_pages(dirs, {"id": sid, "pages": [v["official_url"]] if v.get("discovered") else None})
+        if not texts:
+            return sid, None
+        body = "\n\n---\n\n".join(texts)[:24000]
+        return sid, ask(client, usage, LEAD_MODEL, FIT_PROMPT.format(field=FIELD_RU[prof]),
+                        f"Стипендия: {v['name']}\n\n{body}", ProfileFit)
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        results = list(pool.map(fit, todo))
+    n = {"checked": 0, "no_text": 0, "ru_excluded": 0, "field_excluded": 0}
+    for sid, f in results:
+        if f is None:
+            n["no_text"] += 1
+            continue
+        n["checked"] += 1
+        pc = doc["scholarships"][sid]["profile_check"] = {"day": date.today().isoformat(), "ru_excluded": f.russia_excluded,
+                                                          "field_excluded": {prof: f.field_excluded}}
+        if f.russia_excluded:
+            pc["ru_quote"] = f.quote
+            n["ru_excluded"] += 1
+        n["field_excluded"] += f.field_excluded
+    BASE.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    return {**n, "cost_usd": round(usage.usd, 4)}
+
+
 def withdraw(day: str, reason: str) -> int:
     """Снять записи, заведённые discovery в этот день: из базы не удаляются (id остаются у пользователей в избранном
     и задачах), а получают пометку withdrawn с причиной; поиск, сроки и напоминания их больше не показывают."""
@@ -599,6 +636,8 @@ def main() -> None:
         print(json.dumps(run(args or ["P1", "P2"], day, tuple(src.split(","))), ensure_ascii=False))
     elif cmd == "filter":
         print(json.dumps(profile_filter(sys.argv[2]), ensure_ascii=False))
+    elif cmd == "filter-base":
+        print(json.dumps(filter_base(), ensure_ascii=False))
     elif cmd == "withdraw":
         print(withdraw(sys.argv[2], sys.argv[3]))
     elif cmd == "m1":
