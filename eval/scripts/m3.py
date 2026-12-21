@@ -35,6 +35,11 @@ def page_path(day: str, rec: dict) -> str | None:
 def sample(day: str, n: int = 50, seed: int = 2027) -> None:
     log = json.loads((ROOT / f"data/live/{day}/discovery.json").read_text(encoding="utf-8"))
     recs = [{**r, "status": "new"} for r in log["new"]] + [r for r in log["matched"] if r.get("status") == "matched"]
+    pf = log.get("profile_filter")
+    if pf:                        # выдача по профилю — только то, что прошло фильтр профиля, под тем профилем, где прошло
+        kept = {(rid, p) for p in log["profiles"] for rid in pf[p]["kept"]}
+        recs = [{**r, "profiles": [p for p in r.get("profiles", []) if (r["id"], p) in kept]} for r in recs]
+        recs = [r for r in recs if r["profiles"]]
     seen, uniq = set(), []
     for r in recs:
         if r["id"] not in seen:
@@ -43,6 +48,11 @@ def sample(day: str, n: int = 50, seed: int = 2027) -> None:
     rng = random.Random(seed)
     picked = rng.sample(uniq, min(n, len(uniq)))
     out = ROOT / f"data/live/{day}/m3_sample.jsonl"
+    if out.exists():
+        out.rename(out.with_name(f"m3_sample.before_filter.jsonl"))
+        v = out.with_name("m3_verdicts.jsonl")
+        if v.exists():
+            v.rename(v.with_name("m3_verdicts.before_filter.jsonl"))
     with out.open("w", encoding="utf-8") as fh:
         for i, r in enumerate(picked, 1):
             prof = (r.get("profiles") or ["P1"])[0]
@@ -69,4 +79,7 @@ def score(day: str) -> None:
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    (sample if sys.argv[1] == "sample" else score)(sys.argv[2])
+    if sys.argv[1] == "sample":
+        sample(sys.argv[2], seed=int(sys.argv[3]) if len(sys.argv) > 3 else 2027)
+    else:
+        score(sys.argv[2])

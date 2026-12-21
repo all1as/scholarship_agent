@@ -130,6 +130,17 @@ class BotToolsTest(unittest.TestCase):
         finally:
             del self.s.base["alpha"]["withdrawn"]
 
+    def test_ru_excluded_by_discovery_check(self):
+        """Проверка страницы при discovery нашла закрытый список стран без России → для гражданина РФ «недоступна»."""
+        T.set_profile(self.s, "u1", citizenship="RU")
+        self.s.base["alpha"]["profile_check"] = {"ru_excluded": True, "ru_quote": "citizens of Commonwealth countries"}
+        try:
+            self.assertEqual(T.view(self.s, "u1", "alpha")["eligibility_for_profile"], "ineligible")
+            T.set_profile(self.s, "u2", citizenship="KZ")
+            self.assertNotEqual(T.view(self.s, "u2", "alpha")["eligibility_for_profile"], "ineligible")
+        finally:
+            del self.s.base["alpha"]["profile_check"]
+
     def test_upcoming(self):
         T.favorites(self.s, "u1", "add", "alpha")
         res = T.upcoming_deadlines(self.s, "u1", days=30, only_favorites=True)

@@ -54,6 +54,8 @@ def view(store: Store, user: str, sid: str, *, full: bool = False) -> dict:
     profile = store.profile(user)
     elig = assess(item.get("eligibility_rules") or [], _profile_for_rules(profile), bool(item.get("pages_failed"))) \
         if profile and profile.get("citizenship") else None
+    if elig and (profile or {}).get("citizenship") == "RU" and (item.get("profile_check") or {}).get("ru_excluded"):
+        elig = "ineligible"                              # проверка страницы при discovery: закрыто для граждан РФ
     decided = store.user_eligibility(user, sid)        # пользователь сам проверил условия — его решение главнее
     if decided:
         elig = decided + "_by_user"
