@@ -24,7 +24,7 @@ from telegram.ext import (Application, CallbackQueryHandler, CommandHandler, Con
 
 from ..tools import ROOT
 from . import tools as T
-from .llm import answer
+from .llm import MODEL, answer
 from .store import Store
 
 log = logging.getLogger("scholarship-bot")
@@ -487,7 +487,7 @@ def main() -> None:
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_text))
     app.add_error_handler(on_error)
     app.job_queue.run_daily(remind, time=dtime(hour=10, tzinfo=TZ), name="reminders")
-    log.info("bot started: %d scholarships, model %s", len(s.base), os.getenv("BOT_MODEL", "gpt-6.1-terra"))
+    log.info("bot started: %d scholarships, model %s, tz %s", len(s.base), MODEL, TZ.key)
     app.run_polling(allowed_updates=Update.ALL_TYPES)
 
 

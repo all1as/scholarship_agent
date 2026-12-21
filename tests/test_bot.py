@@ -284,3 +284,27 @@ class SmallFixesTest(unittest.TestCase):
                 self.assertIn("ДД.ММ.ГГГГ", sent[-1])
             finally:
                 s.db.close()
+
+
+class EnvFileTest(unittest.TestCase):
+    def test_settings_from_env_file_apply(self):
+        """Настройки, которые модули берут при загрузке, приходят из .env (раньше .env читался только в main())."""
+        import os
+        import subprocess
+        import sys
+        with tempfile.TemporaryDirectory() as d:
+            env_file = Path(d) / ".env"
+            env_file.write_text("BOT_TZ=Asia/Tokyo\nBOT_MODEL=xxx\nBOT_REASONING=low\nBOT_USER_DAILY_USD=9\n"
+                                "BOT_DAILY_USD=11\nBOT_TRACE_LOG=data/t.jsonl\n", encoding="utf-8")
+            env = {k: v for k, v in os.environ.items() if not k.startswith("BOT_")}
+            env["BOT_ENV_FILE"] = str(env_file)
+            code = ("from harness.bot import app, llm; print(app.TZ.key, app.USER_DAILY_USD, app.DAILY_USD, "
+                    "llm.MODEL, llm.REASONING, llm.TRACE_LOG.name)")
+            out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True,
+                                 cwd=Path(__file__).resolve().parents[1], timeout=120)
+            self.assertEqual(out.stdout.split(), ["Asia/Tokyo", "9.0", "11.0", "xxx", "low", "t.jsonl"], out.stderr[-500:])
+            # переменная окружения важнее .env
+            env["BOT_MODEL"] = "from-env"
+            out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True,
+                                 cwd=Path(__file__).resolve().parents[1], timeout=120)
+            self.assertEqual(out.stdout.split()[3], "from-env", out.stderr[-500:])
